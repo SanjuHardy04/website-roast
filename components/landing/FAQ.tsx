@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'motion/react';
 
 const faqs = [
   {
@@ -32,16 +31,13 @@ const faqs = [
 
 function FAQItem({ faq, index, isOpen, onClick }: { faq: typeof faqs[0]; index: number; isOpen: boolean; onClick: () => void }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ delay: index * 0.05, duration: 0.3 }}
-      className="rounded-xl overflow-hidden glass"
+    <div 
+      className="rounded-xl overflow-hidden bg-[#111114] border border-white/10"
+      style={{ animationDelay: `${index * 50}ms` }}
     >
       <button
-        className={`w-full px-5 py-4 text-left flex items-center justify-between gap-4 touch-manipulation ${
-          isOpen ? 'bg-emerald-500/5' : ''
+        className={`w-full px-5 py-4 text-left flex items-center justify-between gap-4 transition-colors duration-200 active:bg-[#1a1a1a] ${
+          isOpen ? 'bg-[#161616]' : ''
         }`}
         onClick={onClick}
         style={{ WebkitTapHighlightColor: 'transparent' }}
@@ -53,7 +49,7 @@ function FAQItem({ faq, index, isOpen, onClick }: { faq: typeof faqs[0]; index: 
         </span>
         <span
           className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-300 ${
-            isOpen ? 'bg-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.25)]' : 'bg-white/10'
+            isOpen ? 'bg-emerald-500/20' : 'bg-white/10'
           }`}
         >
           <svg 
@@ -75,10 +71,11 @@ function FAQItem({ faq, index, isOpen, onClick }: { faq: typeof faqs[0]; index: 
       </button>
       
       <div 
-        className="overflow-hidden transition-all duration-300 ease-out"
+        className="overflow-hidden"
         style={{ 
           maxHeight: isOpen ? '500px' : '0',
-          opacity: isOpen ? 1 : 0
+          opacity: isOpen ? 1 : 0,
+          transition: 'max-height 0.3s ease-out, opacity 0.25s ease-out'
         }}
       >
         <div className="px-5 pb-4 pt-1 border-t border-white/5">
@@ -87,7 +84,7 @@ function FAQItem({ faq, index, isOpen, onClick }: { faq: typeof faqs[0]; index: 
           </p>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -101,15 +98,9 @@ export function FAQ() {
       </div>
       
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl relative z-10">
-        <motion.h2 
-          className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-8 sm:mb-12 text-white tracking-tight"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-8 sm:mb-12 text-white tracking-tight">
           Frequently Asked Questions
-        </motion.h2>
+        </h2>
 
         <div className="space-y-3 sm:space-y-4">
           {faqs.map((faq, i) => (
