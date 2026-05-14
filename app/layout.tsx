@@ -2,8 +2,6 @@ import type { Metadata } from 'next';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import '@/styles/globals.css';
-import '@/styles/animations.css';
-import '@/styles/report.css';
 
 export const metadata: Metadata = {
   title: 'RoastMyPage | Find what\'s killing your conversions in 60 seconds',
@@ -21,7 +19,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap" rel="stylesheet" />
         <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
       </head>
-      <body className="min-h-screen flex flex-col font-body bg-background text-text-primary selection:bg-accent selection:text-white scroll-smooth">
+      <body className="min-h-screen flex flex-col bg-[#0A0A0A] text-white">
         <Header />
         <main className="flex-1">
           {children}
