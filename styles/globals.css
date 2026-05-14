@@ -36,14 +36,6 @@ body {
   background-clip: text;
 }
 
-.vertical-text {
-  writing-mode: vertical-rl;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-size: 10px;
-  opacity: 0.5;
-}
-
 @media (max-width: 640px) {
   * {
     -webkit-tap-highlight-color: transparent;
