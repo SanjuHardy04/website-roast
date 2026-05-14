@@ -49,10 +49,10 @@ export function Hero() {
 
         {/* Main headline - no parallax on mobile */}
         <div className="mb-6 w-full">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black uppercase tracking-tighter leading-[0.9] text-white">
+          <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-['Bebas_Neue'] uppercase tracking-wider leading-none text-white">
             Losing
           </h1>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black uppercase tracking-tighter leading-[0.9] text-emerald-500 -mt-2 md:-mt-4">
+          <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-['Bebas_Neue'] uppercase tracking-wider leading-none text-emerald-500 -mt-1 sm:-mt-2">
             Money
           </h1>
         </div>
