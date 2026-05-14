@@ -139,26 +139,25 @@ export function SocialProof() {
                 className="text-lg md:text-xl lg:text-2xl font-bold mb-6 md:mb-8 text-white"
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 10 }}
-                transition={{ duration: 0.2 }}
+                exit={{ opacity: 0, y: -5 }}
+                transition={{ duration: 0.15 }}
               >
                 Score Distribution (Last 1,000 Roasts)
               </motion.h4>
             ) : (
               <motion.div
                 key="selected-title"
-                className="mb-6"
-                initial={{ opacity: 0, y: -10 }}
+                className="mb-4"
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 10 }}
-                transition={{ duration: 0.2 }}
+                exit={{ opacity: 0, y: -5 }}
+                transition={{ duration: 0.15 }}
               >
-                <div className="flex items-center justify-center gap-3 mb-2">
-                  <div className={`w-4 h-4 rounded-full ${selectedBar < 2 ? 'bg-red-500' : selectedBar === 2 ? 'bg-amber-500' : 'bg-emerald-500'}`} />
-                  <span className="text-lg md:text-xl lg:text-2xl font-bold text-white">Score {barData[selectedBar].score}</span>
-                  <span className="text-xl md:text-2xl font-bold text-emerald-400">{barData[selectedBar].percentage}</span>
+                <div className="flex items-center justify-center gap-3">
+                  <div className={`w-3 h-3 rounded-full ${selectedBar < 2 ? 'bg-red-500' : selectedBar === 2 ? 'bg-amber-500' : 'bg-emerald-500'}`} />
+                  <span className="text-base md:text-lg font-bold text-white">Score {barData[selectedBar].score}</span>
+                  <span className="text-lg md:text-xl font-bold text-emerald-400">{barData[selectedBar].percentage}</span>
                 </div>
-                <p className="text-xs text-zinc-500">Click another bar or ✕ to close</p>
               </motion.div>
             )}
           </AnimatePresence>
@@ -167,34 +166,34 @@ export function SocialProof() {
           <AnimatePresence>
             {selectedBar !== null && (
               <motion.div
-                className="mb-6 glass-card p-5 relative z-30"
-                initial={{ opacity: 0, y: -20, scale: 0.95 }}
+                className="mb-4 glass-card p-4 relative z-30"
+                initial={{ opacity: 0, y: -10, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -20, scale: 0.95 }}
-                transition={{ duration: 0.3 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.15, ease: 'easeOut' }}
               >
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-3 h-3 rounded-full ${selectedBar < 2 ? 'bg-red-500' : selectedBar === 2 ? 'bg-amber-500' : 'bg-emerald-500'}`} />
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <div className={`w-2 h-2 rounded-full ${selectedBar < 2 ? 'bg-red-500' : selectedBar === 2 ? 'bg-amber-500' : 'bg-emerald-500'}`} />
                     <span className="text-sm font-bold text-white">Score {barData[selectedBar].score}</span>
-                    <span className="text-lg font-bold text-emerald-400">{barData[selectedBar].percentage}</span>
+                    <span className="text-base font-bold text-emerald-400">{barData[selectedBar].percentage}</span>
                   </div>
                   <button
                     onClick={() => setSelectedBar(null)}
-                    className="text-xs text-zinc-500 hover:text-white transition-colors px-2 py-1 rounded hover:bg-white/10"
+                    className="w-6 h-6 rounded-full glass flex items-center justify-center text-xs text-zinc-400 hover:text-white hover:bg-white/10 transition-all"
                   >
                     ✕
                   </button>
                 </div>
-                <p className="text-sm text-zinc-400 mb-3">{barData[selectedBar].description}</p>
-                <div className="flex gap-6">
+                <p className="text-xs text-zinc-400 mb-2">{barData[selectedBar].description}</p>
+                <div className="flex gap-4">
                   <div className="text-center">
-                    <span className="text-lg font-bold text-white">{barData[selectedBar].count}</span>
-                    <span className="block text-[10px] text-zinc-500 uppercase">Roasts</span>
+                    <span className="text-sm font-bold text-white">{barData[selectedBar].count}</span>
+                    <span className="block text-[9px] text-zinc-500 uppercase">Roasts</span>
                   </div>
                   <div className="text-center">
-                    <span className="text-lg font-bold text-white">{barData[selectedBar].percentage}</span>
-                    <span className="block text-[10px] text-zinc-500 uppercase">Of Total</span>
+                    <span className="text-sm font-bold text-white">{barData[selectedBar].percentage}</span>
+                    <span className="block text-[9px] text-zinc-500 uppercase">Of Total</span>
                   </div>
                 </div>
               </motion.div>
@@ -223,12 +222,12 @@ export function SocialProof() {
           </AnimatePresence>
 
           {/* Chart Bars */}
-          <div className="flex items-end justify-center gap-2 md:gap-3 h-32 md:h-40 lg:h-48 mb-5 md:mb-6 relative z-10">
+          <div className="flex items-end justify-center gap-2 md:gap-3 h-28 md:h-36 lg:h-44 mb-4 relative z-10">
             {barData.map((bar, i) => (
               <motion.div
                 key={bar.score}
                 className={`
-                  w-12 md:w-14 lg:w-16 rounded-t-lg border-t transition-all duration-500 relative cursor-pointer
+                  w-10 md:w-12 lg:w-14 rounded-t-lg border-t transition-all duration-300 relative cursor-pointer
                   ${bar.color === 'red' ? 'bg-gradient-to-t from-red-600 to-red-400 border-red-500/50' : ''}
                   ${bar.color === 'orange' ? 'bg-gradient-to-t from-orange-600 to-orange-400 border-orange-500/50' : ''}
                   ${bar.color === 'amber' ? 'bg-gradient-to-t from-amber-500 to-amber-300 border-amber-400/50' : ''}
@@ -290,18 +289,18 @@ export function SocialProof() {
 
           {/* Footer text */}
           <motion.p
-            className="text-zinc-500 text-sm md:text-base"
+            className="text-zinc-500 text-xs md:text-sm"
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            transition={{ delay: 1.5 }}
+            transition={{ delay: 1.2 }}
           >
             Most pages score between 4 and 7. Perfection is rare.
           </motion.p>
 
           {/* Stats row */}
           <motion.div
-            className="flex flex-wrap justify-center gap-6 md:gap-8 mt-6 pt-6 border-t border-[rgba(255,255,255,0.08)]"
+            className="flex flex-wrap justify-center gap-4 md:gap-6 mt-4 pt-4 border-t border-[rgba(255,255,255,0.06)]"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
