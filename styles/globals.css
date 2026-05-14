@@ -366,17 +366,23 @@
     transform-style: preserve-3d;
   }
 
-  /* Mobile glass optimization */
-  @media (max-width: 640px) {
-    .glass {
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-    .glass-card {
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-    }
+  /* Mobile performance optimizations */
+@media (max-width: 640px) {
+  .glass, .glass-card, .glass-button {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
+
+  .glass-card {
+    background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  }
+
+  .glass::after {
+    display: none;
+  }
+}
 }
 
 /* Reduced motion support */
