@@ -64,9 +64,10 @@ export function Header() {
           </nav>
 
           <motion.button
-            className="md:hidden p-2.5 rounded-xl bg-white/10 border border-white/10 backdrop-blur-md"
+            className="md:hidden p-2.5 rounded-xl bg-white/10 border border-white/20 backdrop-blur-md shadow-[0_0_20px_rgba(16,185,129,0.15)]"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             whileTap={{ scale: 0.95 }}
+            whileHover={{ boxShadow: '0 0 30px rgba(16,185,129,0.25)' }}
             aria-label="Toggle menu"
           >
             <motion.svg 
@@ -108,26 +109,39 @@ export function Header() {
                 { href: '/sample', label: 'Sample', delay: 0 },
                 { href: '/#how-it-works', label: 'Philosophy', delay: 0.1 },
                 { href: '/roast', label: 'Get Your Roast', delay: 0.2, accent: true },
-              ].map((item) => (
-                <motion.div
-                  key={item.href}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: item.delay, duration: 0.3 }}
-                >
-                  <Link
-                    href={item.href}
-                    className={`text-xl font-bold uppercase tracking-widest ${
-                      item.accent 
-                        ? 'text-emerald-500' 
-                        : 'text-white hover:text-emerald-500'
-                    } transition-colors`}
-                    onClick={() => setIsMobileMenuOpen(false)}
+              ].map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <motion.div
+                    key={item.href}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: item.delay, duration: 0.3 }}
                   >
-                    {item.label}
-                  </Link>
-                </motion.div>
-              ))}
+                    <Link
+                      href={item.href}
+                      className={`relative text-xl font-bold uppercase tracking-widest px-6 py-3 rounded-2xl transition-all duration-300 ${
+                        item.accent 
+                          ? 'text-emerald-400' 
+                          : isActive ? 'text-emerald-400' : 'text-white hover:text-emerald-500'
+                      } ${
+                        isActive ? 'bg-emerald-500/10 shadow-[0_0_25px_rgba(16,185,129,0.2)]' : ''
+                      }`}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      {item.label}
+                      {isActive && (
+                        <motion.span
+                          className="absolute inset-0 rounded-2xl border border-emerald-500/30"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: 0.3 }}
+                        />
+                      )}
+                    </Link>
+                  </motion.div>
+                );
+              })}
             </nav>
             
             <motion.button
@@ -153,16 +167,31 @@ export function Header() {
 }
 
 function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
+  const pathname = usePathname();
+  const isActive = pathname === href || (href.startsWith('/#') && pathname === '/');
+  
   return (
     <motion.div
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
     >
-      <Link href={href} className="relative text-zinc-400 hover:text-white transition-colors group">
+      <Link 
+        href={href} 
+        className={`relative text-[10px] uppercase tracking-widest px-4 py-2 rounded-xl transition-all duration-300 ${
+          isActive 
+            ? 'text-emerald-400 bg-emerald-500/10 shadow-[0_0_20px_rgba(16,185,129,0.15)]' 
+            : 'text-zinc-400 hover:text-white'
+        }`}
+      >
         {children}
-        <motion.span 
-          className="absolute -bottom-1 left-0 w-0 h-[2px] bg-emerald-500 group-hover:w-full transition-all duration-300"
-        />
+        {isActive && (
+          <motion.span
+            className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-emerald-500 rounded-full"
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 0.3 }}
+          />
+        )}
       </Link>
     </motion.div>
   );
