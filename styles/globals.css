@@ -369,18 +369,25 @@
   /* Mobile performance optimizations */
 @media (max-width: 640px) {
   .glass, .glass-card, .glass-button {
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 
   .glass-card {
-    background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
-    border-radius: 16px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   }
 
-  .glass::after {
+  .glass::before, .glass::after {
     display: none;
+  }
+
+  .glass-button {
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
+    box-shadow: none;
   }
 }
 }
