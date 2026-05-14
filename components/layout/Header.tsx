@@ -51,7 +51,7 @@ export function Header() {
           </Link>
 
           <nav className="hidden md:flex items-center gap-8 text-[10px] uppercase tracking-widest">
-            <NavLink href="/sample">Sample</NavLink>
+            <NavLink href="/sample">Sample Report</NavLink>
             <NavLink href="/#how-it-works">Philosophy</NavLink>
             <motion.div
               whileHover={{ scale: 1.05 }}
@@ -106,7 +106,7 @@ export function Header() {
             
             <nav className="relative z-10 flex flex-col items-center gap-6">
               {[
-                { href: '/sample', label: 'Sample', delay: 0 },
+                { href: '/sample', label: 'Sample Report', delay: 0 },
                 { href: '/#how-it-works', label: 'Philosophy', delay: 0.1 },
                 { href: '/roast', label: 'Get Your Roast', delay: 0.2, accent: true },
               ].map((item) => {
