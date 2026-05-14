@@ -28,29 +28,26 @@ export function Header() {
   return (
     <>
       <motion.header
-        className={`sticky top-0 z-40 w-full transition-all duration-500 ease-out ${
+        className={`sticky top-0 z-40 w-full transition-all duration-500 ${
           isScrolled 
-            ? 'glass-intense border-b border-white/10 backdrop-blur-xl' 
+            ? 'glass-intense border-b border-white/10' 
             : 'bg-transparent'
         }`}
         initial={{ y: -100 }}
         animate={{ y: 0 }}
-        transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <Link href="/" className="flex flex-col group">
             <motion.span 
               className="text-lg font-bold tracking-tight text-white"
               whileHover={{ scale: 1.02 }}
-              transition={{ duration: 0.2 }}
             >
               ROAST MY PAGE™
             </motion.span>
-            <motion.span 
-              className="text-[9px] uppercase tracking-widest text-zinc-500 group-hover:text-emerald-500 transition-colors duration-300"
-            >
+            <span className="text-[9px] uppercase tracking-widest text-zinc-500 group-hover:text-emerald-500 transition-colors">
               Conversion Audit
-            </motion.span>
+            </span>
           </Link>
 
           <nav className="hidden md:flex items-center gap-8 text-[10px] uppercase tracking-widest">
@@ -59,9 +56,8 @@ export function Header() {
             <motion.div
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              transition={{ duration: 0.2 }}
             >
-              <Link href="/roast" className="px-5 py-2 bg-white text-black font-bold rounded-full hover:bg-emerald-400 transition-colors duration-300">
+              <Link href="/roast" className="px-5 py-2 bg-emerald-500 text-black font-bold rounded-full hover:bg-emerald-400 transition-colors">
                 Get Your Roast
               </Link>
             </motion.div>
@@ -81,7 +77,7 @@ export function Header() {
               stroke="currentColor" 
               strokeWidth="2"
               animate={{ rotate: isMobileMenuOpen ? 90 : 0 }}
-              transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+              transition={{ duration: 0.3 }}
             >
               {isMobileMenuOpen ? (
                 <path d="M6 6l12 12M6 18L18 6" />
@@ -100,25 +96,11 @@ export function Header() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+            transition={{ duration: 0.3 }}
           >
             <motion.div className="absolute inset-0 overflow-hidden">
-              <motion.div 
-                className="absolute top-1/4 left-1/4 w-64 h-64 bg-emerald-500/10 rounded-full blur-[80px]"
-                animate={{ 
-                  scale: [1, 1.2, 1],
-                  opacity: [0.5, 0.8, 0.5]
-                }}
-                transition={{ duration: 4, repeat: Infinity }}
-              />
-              <motion.div 
-                className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-emerald-500/10 rounded-full blur-[80px]"
-                animate={{ 
-                  scale: [1, 1.2, 1],
-                  opacity: [0.5, 0.8, 0.5]
-                }}
-                transition={{ duration: 4, repeat: Infinity, delay: 2 }}
-              />
+              <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-emerald-500/10 rounded-full blur-[80px] animate-pulse-glow" />
+              <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-emerald-500/10 rounded-full blur-[80px] animate-pulse-glow" style={{ animationDelay: '2s' }} />
             </motion.div>
             
             <nav className="relative z-10 flex flex-col items-center gap-8">
@@ -129,9 +111,9 @@ export function Header() {
               ].map((item) => (
                 <motion.div
                   key={item.href}
-                  initial={{ opacity: 0, y: 30 }}
+                  initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: item.delay, duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+                  transition={{ delay: item.delay, duration: 0.4 }}
                 >
                   <Link
                     href={item.href}
@@ -139,7 +121,7 @@ export function Header() {
                       item.accent 
                         ? 'text-emerald-500' 
                         : 'text-white hover:text-emerald-500'
-                    } transition-colors duration-300`}
+                    } transition-colors`}
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     {item.label}
@@ -154,7 +136,6 @@ export function Header() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.4 }}
-              whileTap={{ scale: 0.95 }}
             >
               Tap to close
             </motion.button>
@@ -176,12 +157,11 @@ function NavLink({ href, children }: { href: string; children: React.ReactNode }
     <motion.div
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
-      transition={{ duration: 0.2 }}
     >
-      <Link href={href} className="relative text-zinc-400 hover:text-white transition-colors duration-300 group">
+      <Link href={href} className="relative text-zinc-400 hover:text-white transition-colors group">
         {children}
         <motion.span 
-          className="absolute -bottom-1 left-0 w-0 h-[2px] bg-emerald-500 group-hover:w-full transition-all duration-300 ease-out"
+          className="absolute -bottom-1 left-0 w-0 h-[2px] bg-emerald-500 group-hover:w-full transition-all duration-300"
         />
       </Link>
     </motion.div>
