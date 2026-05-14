@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #0A0A0A;
+  --color-surface: #111114;
+  --color-border: rgba(255, 255, 255, 0.15);
+  --color-accent: #10b981; /* emerald-500 from design */
+  --color-text-primary: #FFFFFF;
+  --color-text-muted: rgba(255, 255, 255, 0.6);
+  --font-display: 'Inter', sans-serif;
+  --font-mono: 'Inter', monospace;
+  --font-body: 'Inter', sans-serif;
+}
+
+@layer base {
+  html, body {
+    @apply bg-[#0A0A0A] text-white font-body antialiased selection:bg-accent selection:text-white;
+  }
+}
+
+@layer utilities {
+  .massive-text {
+    font-size: clamp(4rem, 12vw, 150px);
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+  .outline-text {
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.2);
+    color: transparent;
+  }
+  .stat-line {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.15);
+  }
+  .vertical-text {
+    writing-mode: vertical-rl;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 10px;
+    opacity: 0.5;
+  }
+  .glow-effect {
+    box-shadow: 0 0 20px var(--color-glow);
+  }
+}
