@@ -97,7 +97,7 @@ export function Hero() {
           animate={{ textShadow: ['0 0 10px rgba(16,185,129,0.5)', '0 0 20px rgba(16,185,129,0.8)', '0 0 10px rgba(16,185,129,0.5)'] }}
           transition={{ duration: 3, repeat: Infinity }}
         >
-          Available 2024
+          Available 2026
         </motion.span>
         <p className="text-xs leading-relaxed opacity-70">
           We engineer audits that challenge the boundaries of contemporary conversion optimization through radical simplicity.

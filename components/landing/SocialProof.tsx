@@ -118,7 +118,7 @@ export function SocialProof() {
 
         {/* Interactive Score Distribution Chart */}
         <motion.div
-          className="max-w-3xl lg:max-w-4xl mx-auto glass-card p-8 md:p-10 lg:p-12 text-center relative overflow-hidden"
+          className="max-w-2xl lg:max-w-3xl mx-auto glass-card p-6 md:p-8 lg:p-10 text-center relative overflow-hidden"
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -223,12 +223,12 @@ export function SocialProof() {
           </AnimatePresence>
 
           {/* Chart Bars */}
-          <div className="flex items-end justify-center gap-3 md:gap-4 h-40 md:h-48 lg:h-56 mb-6 md:mb-8 relative z-10">
+          <div className="flex items-end justify-center gap-2 md:gap-3 h-32 md:h-40 lg:h-48 mb-5 md:mb-6 relative z-10">
             {barData.map((bar, i) => (
               <motion.div
                 key={bar.score}
                 className={`
-                  w-14 md:w-16 lg:w-20 rounded-t-lg border-t transition-all duration-500 relative cursor-pointer
+                  w-12 md:w-14 lg:w-16 rounded-t-lg border-t transition-all duration-500 relative cursor-pointer
                   ${bar.color === 'red' ? 'bg-gradient-to-t from-red-600 to-red-400 border-red-500/50' : ''}
                   ${bar.color === 'orange' ? 'bg-gradient-to-t from-orange-600 to-orange-400 border-orange-500/50' : ''}
                   ${bar.color === 'amber' ? 'bg-gradient-to-t from-amber-500 to-amber-300 border-amber-400/50' : ''}
@@ -277,11 +277,11 @@ export function SocialProof() {
           </div>
 
           {/* X-axis labels */}
-          <div className="flex justify-center gap-3 md:gap-4 mb-4 -mt-2">
+          <div className="flex justify-center gap-2 md:gap-3 mb-4 -mt-1">
             {barData.map((bar) => (
               <span
                 key={bar.score}
-                className="w-14 md:w-16 lg:w-20 text-center text-[9px] md:text-[10px] text-zinc-600"
+                className="w-12 md:w-14 lg:w-16 text-center text-[9px] md:text-[10px] text-zinc-600"
               >
                 {bar.score}
               </span>
