@@ -25,9 +25,9 @@
 
 @layer utilities {
   .massive-text {
-    font-size: clamp(4rem, 12vw, 150px);
-    line-height: 0.8;
-    letter-spacing: -0.05em;
+    font-size: clamp(2.5rem, 15vw, 150px);
+    line-height: 0.85;
+    letter-spacing: -0.04em;
     font-weight: 900;
     text-transform: uppercase;
   }

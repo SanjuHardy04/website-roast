@@ -3,13 +3,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
-import { ArrowRight, Zap, Shield, TrendingUp } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
+import { ArrowRight, Zap, Shield, TrendingUp, Link2 } from 'lucide-react';
 
 export function Hero() {
   const router = useRouter();
   const [url, setUrl] = useState('');
+  const [isFocused, setIsFocused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const mouseX = useMotionValue(0);
@@ -58,21 +57,13 @@ export function Hero() {
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div
           className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-gradient-to-br from-emerald-500/20 to-transparent blur-[100px]"
-          animate={{
-            x: [0, 50, 0],
-            y: [0, -30, 0],
-            scale: [1, 1.1, 1],
-          }}
+          animate={{ x: [0, 50, 0], y: [0, -30, 0], scale: [1, 1.1, 1] }}
           transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
           style={{ x: useTransform(parallaxX, [-1, 1], [-30, 30]), y: useTransform(parallaxY, [-1, 1], [-20, 20]) }}
         />
         <motion.div
           className="absolute bottom-1/4 -right-32 w-80 h-80 rounded-full bg-gradient-to-br from-purple-500/10 to-transparent blur-[80px]"
-          animate={{
-            x: [0, -40, 0],
-            y: [0, 40, 0],
-            scale: [1, 0.9, 1],
-          }}
+          animate={{ x: [0, -40, 0], y: [0, 40, 0], scale: [1, 0.9, 1] }}
           transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
           style={{ x: useTransform(parallaxX, [-1, 1], [-20, 20]), y: useTransform(parallaxY, [-1, 1], [-15, 15]) }}
         />
@@ -82,25 +73,13 @@ export function Hero() {
           transition={{ duration: 25, repeat: Infinity, ease: 'easeInOut' }}
         />
 
-        {/* Floating particles */}
         {[...Array(6)].map((_, i) => (
           <motion.div
             key={i}
             className="absolute w-1 h-1 bg-emerald-500/50 rounded-full"
-            initial={{
-              x: `${20 + i * 15}%`,
-              y: `${30 + (i % 3) * 20}%`,
-            }}
-            animate={{
-              y: [`${30 + (i % 3) * 20}%`, `${20 + ((i + 1) % 4) * 15}%`],
-              opacity: [0.3, 0.8, 0.3],
-            }}
-            transition={{
-              duration: 8 + i * 2,
-              repeat: Infinity,
-              ease: 'easeInOut',
-              delay: i * 0.5,
-            }}
+            initial={{ x: `${20 + i * 15}%`, y: `${30 + (i % 3) * 20}%` }}
+            animate={{ y: [`${30 + (i % 3) * 20}%`, `${20 + ((i + 1) % 4) * 15}%`], opacity: [0.3, 0.8, 0.3] }}
+            transition={{ duration: 8 + i * 2, repeat: Infinity, ease: 'easeInOut', delay: i * 0.5 }}
           />
         ))}
       </div>
@@ -191,47 +170,159 @@ export function Hero() {
           Find out exactly why in 60 seconds. A brutal, 10-point AI conversion audit.
         </motion.p>
 
-        {/* Form with glass effect */}
-        <motion.form
-          onSubmit={handleSubmit}
-          className="flex flex-col sm:flex-row items-center gap-4 w-full max-w-xl mb-8"
+        {/* Glass Form Container */}
+        <motion.div
+          className="relative w-full max-w-xl mb-8"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
         >
-          <div className="relative w-full group">
-            <Input
-              type="url"
-              placeholder="https://yourwebsite.com"
-              className="w-full pr-12"
-              glass
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-            />
-            <motion.div
-              className="absolute right-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center opacity-0 group-focus-within:opacity-100 transition-opacity"
-              initial={{ scale: 0 }}
-              animate={{ scale: url ? 1 : 0 }}
-            >
-              <Zap size={14} className="text-emerald-500" />
-            </motion.div>
-          </div>
-          <Button
-            type="submit"
-            size="lg"
-            variant="glass"
-            className="w-full sm:w-auto bg-gradient-to-r from-white to-zinc-200 text-black hover:from-zinc-200 hover:to-white group"
+          {/* Outer glow on focus */}
+          <motion.div
+            className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-emerald-500/20 via-transparent to-emerald-500/20 blur-lg opacity-0 transition-opacity duration-500"
+            animate={isFocused ? { opacity: 0.6 } : { opacity: 0 }}
+          />
+
+          {/* Glass Container */}
+          <motion.form
+            onSubmit={handleSubmit}
+            className="relative rounded-2xl p-3 sm:p-4"
+            style={{
+              background: 'linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%)',
+              backdropFilter: 'blur(24px)',
+              WebkitBackdropFilter: 'blur(24px)',
+              border: '1px solid rgba(255,255,255,0.12)',
+              boxShadow: '0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)',
+            }}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
           >
-            <span>Start Audit</span>
-            <motion.span
-              className="ml-2 inline-block"
-              initial={{ x: 0 }}
-              whileHover={{ x: 5 }}
-            >
-              <ArrowRight size={16} />
-            </motion.span>
-          </Button>
-        </motion.form>
+            {/* Top highlight */}
+            <div className="absolute top-0 left-[10%] right-[10%] h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+
+            <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 relative z-10">
+              {/* Enhanced Glass Input */}
+              <div className="relative w-full group">
+                {/* Glass input wrapper */}
+                <div
+                  className={`
+                    relative rounded-xl overflow-hidden transition-all duration-300
+                    ${isFocused ? 'ring-2 ring-emerald-500/50' : ''}
+                  `}
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%)',
+                    backdropFilter: 'blur(16px)',
+                    border: isFocused
+                      ? '1px solid rgba(16,185,129,0.5)'
+                      : '1px solid rgba(255,255,255,0.15)',
+                  }}
+                >
+                  {/* Focus glow background */}
+                  <motion.div
+                    className="absolute inset-0 opacity-0"
+                    animate={isFocused ? { opacity: 1 } : { opacity: 0 }}
+                    style={{
+                      background: 'radial-gradient(ellipse at center, rgba(16,185,129,0.1) 0%, transparent 70%)',
+                    }}
+                  />
+
+                  {/* Icon */}
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                    <motion.div
+                      animate={{ scale: url ? 1 : 0.8, opacity: url ? 1 : 0.5 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <Link2 size={18} className="text-zinc-500" />
+                    </motion.div>
+                  </div>
+
+                  <input
+                    type="url"
+                    placeholder="https://yourwebsite.com"
+                    value={url}
+                    onChange={(e) => setUrl(e.target.value)}
+                    className="w-full h-14 pl-12 pr-4 bg-transparent text-white text-sm placeholder:text-zinc-500 focus:outline-none transition-colors duration-300"
+                    onFocus={() => setIsFocused(true)}
+                    onBlur={() => setIsFocused(false)}
+                  />
+
+                  {/* Typing indicator */}
+                  <motion.div
+                    className="absolute right-4 top-1/2 -translate-y-1/2"
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={url ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <div className="w-2 h-2 rounded-full bg-emerald-500" />
+                  </motion.div>
+                </div>
+
+                {/* Bottom glow on focus */}
+                <motion.div
+                  className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-1 w-3/4 rounded-full bg-emerald-500/30 blur-sm opacity-0"
+                  animate={isFocused ? { opacity: 1 } : { opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                />
+              </div>
+
+              {/* Enhanced Glass Button */}
+              <motion.button
+                type="submit"
+                className="relative w-full sm:w-auto flex-shrink-0 h-14 px-8 rounded-xl overflow-hidden group"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.85) 100%)',
+                  boxShadow: '0 4px 20px rgba(255,255,255,0.15), inset 0 1px 0 rgba(255,255,255,0.8)',
+                }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                {/* Hover glow */}
+                <motion.div
+                  className="absolute inset-0 opacity-0"
+                  animate={{ opacity: 0 }}
+                  whileHover={{ opacity: 1 }}
+                  transition={{ duration: 0.3 }}
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(16,185,129,0.1) 0%, rgba(255,255,255,0.1) 50%, rgba(16,185,129,0.1) 100%)',
+                  }}
+                />
+
+                {/* Shimmer effect */}
+                <motion.div
+                  className="absolute inset-0 opacity-0 group-hover:opacity-100"
+                  style={{
+                    background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent)',
+                  }}
+                  animate={{ x: ['-100%', '200%'] }}
+                  transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 2 }}
+                />
+
+                {/* Content */}
+                <div className="relative z-10 flex items-center justify-center gap-3">
+                  <span className="text-sm font-bold uppercase tracking-widest text-black">
+                    Start Audit
+                  </span>
+                  <motion.div
+                    animate={{ x: [0, 4, 0] }}
+                    transition={{ duration: 0.8, repeat: Infinity, repeatDelay: 2 }}
+                  >
+                    <ArrowRight size={18} className="text-black" />
+                  </motion.div>
+                </div>
+
+                {/* Pulsing glow behind */}
+                <motion.div
+                  className="absolute -inset-2 rounded-2xl -z-10"
+                  style={{
+                    background: 'radial-gradient(circle, rgba(16,185,129,0.3) 0%, transparent 70%)',
+                  }}
+                  animate={{ scale: [1, 1.1, 1], opacity: [0.3, 0.6, 0.3] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                />
+              </motion.button>
+            </div>
+          </motion.form>
+        </motion.div>
 
         {/* Trust badges */}
         <motion.div
