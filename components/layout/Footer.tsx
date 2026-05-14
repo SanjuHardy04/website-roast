@@ -2,12 +2,46 @@
 
 import Link from 'next/link';
 import { motion } from 'motion/react';
+import { useEffect, useState } from 'react';
 
 const stats = [
-  { value: '200+', label: 'Founders', icon: '🚀' },
-  { value: '5.4', label: 'Avg Score', icon: '📊' },
-  { value: '3m', label: 'Max Read Time', icon: '⏱️' },
+  { value: 200, label: 'Founders', suffix: '+' },
+  { value: 5.4, label: 'Avg Score', suffix: '' },
+  { value: 3, label: 'Max Read Time', suffix: 'm' },
 ];
+
+function AnimatedNumber({ value, suffix, inView }: { value: number; suffix: string; inView: boolean }) {
+  const [displayValue, setDisplayValue] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return;
+
+    const duration = 2000;
+    const steps = 60;
+    const stepTime = duration / steps;
+    let currentStep = 0;
+
+    const timer = setInterval(() => {
+      currentStep++;
+      const progress = currentStep / steps;
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplayValue(value * eased);
+      if (currentStep >= steps) {
+        setDisplayValue(value);
+        clearInterval(timer);
+      }
+    }, stepTime);
+
+    return () => clearInterval(timer);
+  }, [inView, value]);
+
+  const isDecimal = value % 1 !== 0;
+  return (
+    <span className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white tabular-nums">
+      {isDecimal ? displayValue.toFixed(1) : Math.floor(displayValue)}{suffix}
+    </span>
+  );
+}
 
 export function Footer() {
   return (
@@ -23,7 +57,7 @@ export function Footer() {
 
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 md:gap-0">
           {/* Stats */}
-          <div className="flex flex-wrap gap-8 md:gap-16">
+          <div className="flex flex-wrap gap-8 md:gap-16 lg:gap-20">
             {stats.map((stat, i) => (
               <motion.div 
                 key={stat.label} 
@@ -33,10 +67,8 @@ export function Footer() {
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
               >
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-2xl md:text-3xl font-bold text-white">{stat.value}</span>
-                </div>
-                <span className="text-[10px] uppercase tracking-widest text-zinc-500">{stat.label}</span>
+                <AnimatedNumber value={stat.value} suffix={stat.suffix} inView={true} />
+                <span className="text-[10px] uppercase tracking-widest text-zinc-500 mt-1">{stat.label}</span>
               </motion.div>
             ))}
           </div>

@@ -80,11 +80,11 @@ export function ScoreCard({ score, index }: ScoreCardProps) {
     <motion.div
       ref={ref}
       className={`
-        relative p-6 rounded-2xl overflow-hidden
-        bg-gradient-to-br ${config.gradient}
+        relative p-4 sm:p-5 rounded-xl overflow-hidden
+        bg-[rgba(0,0,0,0.3)] backdrop-blur-[20px]
         border ${config.border}
         transition-all duration-500 cursor-pointer
-        ${isHovered ? 'shadow-[0_20px_60px_rgba(0,0,0,0.5),0_0_80px_rgba(16,185,129,0.15)] scale-[1.02]' : 'shadow-lg'}
+        ${isHovered ? 'shadow-[0_0_30px_rgba(16,185,129,0.2),0_8px_32px_rgba(0,0,0,0.5)] scale-[1.02]' : 'shadow-lg'}
       `}
       initial={{ opacity: 0, y: 40, scale: 0.95 }}
       animate={isInView ? { opacity: 1, y: 0, scale: 1 } : {}}
@@ -105,27 +105,27 @@ export function ScoreCard({ score, index }: ScoreCardProps) {
       
       {/* Content */}
       <div className="relative z-10">
-        <div className="flex justify-between items-start mb-5">
+        <div className="flex justify-between items-start mb-3 sm:mb-4">
           <motion.div
-            className="flex items-center gap-3"
+            className="flex items-center gap-2 sm:gap-3"
             initial={{ x: -20, opacity: 0 }}
             animate={isInView ? { x: 0, opacity: 1 } : {}}
             transition={{ delay: 0.2 + index * 0.1 }}
           >
             <div className={`
-              w-12 h-12 rounded-xl flex items-center justify-center text-xl
+              w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center text-lg sm:text-xl
               glass-card border-${config.color}-500/20
               ${isHovered ? 'scale-110 shadow-lg' : ''}
               transition-all duration-300
             `}>
               {score.icon}
             </div>
-            <h3 className="text-lg font-bold text-white">{score.name}</h3>
+            <h3 className="text-sm sm:text-base font-bold text-white">{score.name}</h3>
           </motion.div>
           
           <motion.div
             className={`
-              font-mono font-bold text-3xl ${config.textColor}
+              font-mono font-bold text-xl sm:text-2xl ${config.textColor}
               ${isHovered ? 'scale-110' : ''}
               transition-transform duration-300
             `}
@@ -138,7 +138,7 @@ export function ScoreCard({ score, index }: ScoreCardProps) {
         </div>
 
         {/* Animated Progress Bar */}
-        <div className="relative h-2 bg-[rgba(255,255,255,0.1)] rounded-full mb-5 overflow-hidden">
+        <div className="relative h-1.5 sm:h-2 bg-[rgba(255,255,255,0.1)] rounded-full mb-3 sm:mb-4 overflow-hidden">
           <motion.div
             className={`
               absolute inset-y-0 left-0 rounded-full
@@ -159,7 +159,7 @@ export function ScoreCard({ score, index }: ScoreCardProps) {
           
           {/* Glow effect at the end */}
           <motion.div
-            className={`absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-${config.color}-400 shadow-[0_0_20px_${config.glow}]`}
+            className={`absolute top-1/2 -translate-y-1/2 w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-${config.color}-400 shadow-[0_0_20px_${config.glow}]`}
             initial={{ left: '0%', opacity: 0 }}
             animate={{
               left: `${width}%`,
@@ -172,7 +172,7 @@ export function ScoreCard({ score, index }: ScoreCardProps) {
 
         {/* Description */}
         <motion.p
-          className="text-zinc-300 leading-relaxed text-sm mb-5"
+          className="text-zinc-300 leading-relaxed text-xs sm:text-sm mb-3 sm:mb-4"
           initial={{ opacity: 0 }}
           animate={isInView ? { opacity: 1 } : {}}
           transition={{ delay: 0.6 + index * 0.1 }}
@@ -184,7 +184,7 @@ export function ScoreCard({ score, index }: ScoreCardProps) {
         {score.rewrite && (
           <motion.div
             className={`
-              p-4 rounded-xl
+              p-3 sm:p-4 rounded-lg
               bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.1)]
               ${isHovered ? 'bg-[rgba(255,255,255,0.08)] border-[rgba(255,255,255,0.15)]' : ''}
               transition-all duration-300
@@ -193,22 +193,22 @@ export function ScoreCard({ score, index }: ScoreCardProps) {
             animate={isInView ? { y: 0, opacity: 1 } : {}}
             transition={{ delay: 0.7 + index * 0.1 }}
           >
-            <div className="flex items-center gap-2 mb-2">
+            <div className="flex items-center gap-2 mb-1.5">
               <motion.div
-                className="w-2 h-2 rounded-full bg-emerald-500"
+                className="w-1.5 h-1.5 rounded-full bg-emerald-500"
                 animate={{ scale: [1, 1.5, 1], opacity: [1, 0.5, 1] }}
                 transition={{ duration: 2, repeat: Infinity }}
               />
-              <p className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Suggested Fix</p>
+              <p className="text-[9px] sm:text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Suggested Fix</p>
             </div>
-            <p className="text-sm font-medium text-white/90">{score.rewrite}</p>
+            <p className="text-xs sm:text-sm font-medium text-white/90">{score.rewrite}</p>
           </motion.div>
         )}
       </div>
 
       {/* Corner decoration */}
       <motion.div
-        className={`absolute -bottom-6 -right-6 w-24 h-24 rounded-full bg-gradient-to-br ${config.gradient} blur-[40px] opacity-0 transition-opacity duration-500 ${isHovered ? 'opacity-100' : ''}`}
+        className={`absolute -bottom-4 -right-4 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br ${config.gradient} blur-[30px] sm:blur-[40px] opacity-0 transition-opacity duration-500 ${isHovered ? 'opacity-100' : ''}`}
         animate={{ scale: isHovered ? [1, 1.2, 1] : 1 }}
         transition={{ duration: 3, repeat: Infinity }}
       />
