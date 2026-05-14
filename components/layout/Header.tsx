@@ -28,10 +28,10 @@ export function Header() {
   return (
     <>
       <motion.header
-        className={`sticky top-0 z-40 w-full transition-all duration-500 ${
+        className={`sticky top-0 z-40 w-full transition-all duration-300 ${
           isScrolled 
-            ? 'glass-intense border-b border-white/10' 
-            : 'bg-transparent'
+            ? 'bg-[#0A0A0A]/95 backdrop-blur-xl border-b border-white/10 shadow-lg' 
+            : 'bg-[#0A0A0A]/80 backdrop-blur-md'
         }`}
         initial={{ y: -100 }}
         animate={{ y: 0 }}
@@ -64,7 +64,7 @@ export function Header() {
           </nav>
 
           <motion.button
-            className="md:hidden p-2 rounded-full glass"
+            className="md:hidden p-2.5 rounded-xl bg-white/10 border border-white/10 backdrop-blur-md"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             whileTap={{ scale: 0.95 }}
             aria-label="Toggle menu"
@@ -92,18 +92,18 @@ export function Header() {
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
-            className="fixed inset-0 z-30 md:hidden glass-intense flex flex-col items-center justify-center"
+            className="fixed inset-0 z-30 md:hidden bg-[#0A0A0A]/98 backdrop-blur-xl flex flex-col items-center justify-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.2 }}
           >
-            <motion.div className="absolute inset-0 overflow-hidden">
-              <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-emerald-500/10 rounded-full blur-[80px] animate-pulse-glow" />
-              <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-emerald-500/10 rounded-full blur-[80px] animate-pulse-glow" style={{ animationDelay: '2s' }} />
+            <motion.div className="absolute inset-0 overflow-hidden pointer-events-none">
+              <div className="absolute top-1/4 left-1/4 w-48 h-48 bg-emerald-500/10 rounded-full blur-[60px]" />
+              <div className="absolute bottom-1/4 right-1/4 w-48 h-48 bg-emerald-500/10 rounded-full blur-[60px]" />
             </motion.div>
             
-            <nav className="relative z-10 flex flex-col items-center gap-8">
+            <nav className="relative z-10 flex flex-col items-center gap-6">
               {[
                 { href: '/sample', label: 'Sample', delay: 0 },
                 { href: '/#how-it-works', label: 'Philosophy', delay: 0.1 },
@@ -113,11 +113,11 @@ export function Header() {
                   key={item.href}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: item.delay, duration: 0.4 }}
+                  transition={{ delay: item.delay, duration: 0.3 }}
                 >
                   <Link
                     href={item.href}
-                    className={`text-2xl font-bold uppercase tracking-widest ${
+                    className={`text-xl font-bold uppercase tracking-widest ${
                       item.accent 
                         ? 'text-emerald-500' 
                         : 'text-white hover:text-emerald-500'
@@ -131,11 +131,11 @@ export function Header() {
             </nav>
             
             <motion.button
-              className="absolute bottom-12 text-[10px] uppercase tracking-widest text-zinc-500 glass-button px-6 py-3 rounded-full"
+              className="absolute bottom-16 text-[10px] uppercase tracking-widest text-zinc-500 px-5 py-2.5 rounded-full bg-white/5 border border-white/10"
               onClick={() => setIsMobileMenuOpen(false)}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 0.4 }}
+              transition={{ delay: 0.3 }}
             >
               Tap to close
             </motion.button>

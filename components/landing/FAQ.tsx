@@ -34,51 +34,48 @@ export function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section id="faq" className="py-20 sm:py-28 relative overflow-hidden bg-[#0A0A0A]">
-      {/* Background Glow */}
+    <section id="faq" className="py-16 sm:py-20 relative overflow-hidden bg-[#0A0A0A]">
+      {/* Background Glow - Simplified */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-br from-emerald-500/5 to-transparent rounded-full blur-[180px]" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] sm:w-[500px] h-[400px] sm:h-[500px] bg-gradient-to-br from-emerald-500/5 to-transparent rounded-full blur-[120px]" />
       </div>
       
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl relative z-10">
         <motion.h2 
-          className="text-3xl sm:text-4xl md:text-5xl font-bold text-center mb-12 sm:mb-16 text-white tracking-tight"
+          className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-8 sm:mb-12 text-white tracking-tight"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.5 }}
         >
           Frequently Asked Questions
         </motion.h2>
 
-        <div className="space-y-3 sm:space-y-4">
+        <div className="space-y-2 sm:space-y-3">
           {faqs.map((faq, i) => (
             <motion.div
               key={i}
-              className="glass-card rounded-2xl overflow-hidden"
-              initial={{ opacity: 0, y: 20 }}
+              className="glass rounded-xl sm:rounded-2xl overflow-hidden"
+              initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.08, duration: 0.5 }}
+              transition={{ delay: i * 0.05, duration: 0.3 }}
             >
-              <motion.button
-                className="w-full px-6 sm:px-8 py-5 sm:py-6 text-left flex items-center justify-between gap-4 group"
+              <button
+                className="w-full px-4 sm:px-6 py-4 sm:py-5 text-left flex items-center justify-between gap-3"
                 onClick={() => setOpenIndex(openIndex === i ? null : i)}
-                whileTap={{ scale: 0.99 }}
               >
-                <span className="text-sm sm:text-base md:text-lg font-semibold text-white group-hover:text-emerald-400 transition-colors">
+                <span className="text-xs sm:text-sm md:text-base font-semibold text-white pr-2">
                   {faq.q}
                 </span>
-                <motion.div
-                  className="w-8 h-8 rounded-full glass flex items-center justify-center flex-shrink-0"
-                  animate={{ rotate: openIndex === i ? 45 : 0 }}
-                  transition={{ duration: 0.3 }}
+                <div
+                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0 transition-transform duration-200 ${openIndex === i ? 'rotate-45' : ''}`}
                 >
-                  <svg className="w-4 h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M12 5v14M5 12h14" />
                   </svg>
-                </motion.div>
-              </motion.button>
+                </div>
+              </button>
               
               <AnimatePresence initial={false}>
                 {openIndex === i && (
@@ -86,18 +83,13 @@ export function FAQ() {
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3, ease: 'easeInOut' }}
+                    transition={{ duration: 0.2 }}
                     className="overflow-hidden"
                   >
-                    <div className="px-6 sm:px-8 pb-6 sm:pb-8 border-t border-white/5 pt-4">
-                      <motion.p 
-                        className="text-sm sm:text-base text-zinc-400 leading-relaxed"
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.1 }}
-                      >
+                    <div className="px-4 sm:px-6 pb-4 sm:pb-5 border-t border-white/5 pt-3 sm:pt-4">
+                      <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
                         {faq.a}
-                      </motion.p>
+                      </p>
                     </div>
                   </motion.div>
                 )}
