@@ -35,7 +35,6 @@ export function FAQ() {
 
   return (
     <section id="faq" className="py-16 sm:py-20 relative overflow-hidden bg-[#0A0A0A]">
-      {/* Background Glow - Simplified */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] sm:w-[500px] h-[400px] sm:h-[500px] bg-gradient-to-br from-emerald-500/5 to-transparent rounded-full blur-[120px]" />
       </div>
@@ -51,51 +50,76 @@ export function FAQ() {
           Frequently Asked Questions
         </motion.h2>
 
-        <div className="space-y-2 sm:space-y-3">
-          {faqs.map((faq, i) => (
-            <motion.div
-              key={i}
-              className="glass rounded-xl sm:rounded-2xl overflow-hidden"
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.05, duration: 0.3 }}
-            >
-              <button
-                className="w-full px-4 sm:px-6 py-4 sm:py-5 text-left flex items-center justify-between gap-3"
-                onClick={() => setOpenIndex(openIndex === i ? null : i)}
+        <div className="space-y-3 sm:space-y-4">
+          {faqs.map((faq, i) => {
+            const isOpen = openIndex === i;
+            return (
+              <motion.div
+                key={i}
+                className="glass rounded-xl sm:rounded-2xl overflow-hidden"
+                layout
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.05, duration: 0.3 }}
               >
-                <span className="text-xs sm:text-sm md:text-base font-semibold text-white pr-2">
-                  {faq.q}
-                </span>
-                <div
-                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0 transition-transform duration-200 ${openIndex === i ? 'rotate-45' : ''}`}
+                <button
+                  className={`w-full px-4 sm:px-6 py-4 sm:py-5 text-left flex items-center justify-between gap-3 transition-colors duration-200 ${
+                    isOpen ? 'bg-emerald-500/5' : ''
+                  }`}
+                  onClick={() => setOpenIndex(isOpen ? null : i)}
                 >
-                  <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                </div>
-              </button>
-              
-              <AnimatePresence initial={false}>
-                {openIndex === i && (
+                  <span className={`text-xs sm:text-sm md:text-base font-semibold pr-2 transition-colors duration-200 ${
+                    isOpen ? 'text-emerald-400' : 'text-white'
+                  }`}>
+                    {faq.q}
+                  </span>
                   <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
+                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center flex-shrink-0"
+                    animate={{
+                      backgroundColor: isOpen ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 255, 255, 0.1)',
+                      boxShadow: isOpen ? '0 0 20px rgba(16, 185, 129, 0.3)' : 'none'
+                    }}
                     transition={{ duration: 0.2 }}
-                    className="overflow-hidden"
                   >
-                    <div className="px-4 sm:px-6 pb-4 sm:pb-5 border-t border-white/5 pt-3 sm:pt-4">
-                      <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                        {faq.a}
-                      </p>
-                    </div>
+                    <motion.svg 
+                      className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-zinc-400" 
+                      viewBox="0 0 24 24" 
+                      fill="none" 
+                      stroke="currentColor" 
+                      strokeWidth="2"
+                      animate={{ rotate: isOpen ? 45 : 0 }}
+                      transition={{ duration: 0.25, ease: 'easeOut' }}
+                    >
+                      <path d="M12 5v14M5 12h14" />
+                    </motion.svg>
                   </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
-          ))}
+                </button>
+                
+                <motion.div
+                  layout
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ 
+                    height: isOpen ? 'auto' : 0,
+                    opacity: isOpen ? 1 : 0
+                  }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ 
+                    duration: 0.35, 
+                    ease: [0.4, 0, 0.2, 1],
+                    opacity: { duration: 0.2 }
+                  }}
+                  className="overflow-hidden"
+                >
+                  <div className="px-4 sm:px-6 py-4 sm:py-5 border-t border-white/5">
+                    <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                      {faq.a}
+                    </p>
+                  </div>
+                </motion.div>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>
