@@ -21,7 +21,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap" rel="stylesheet" />
         <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
       </head>
-      <body className="min-h-screen flex flex-col font-body bg-background text-text-primary selection:bg-accent selection:text-white">
+      <body className="min-h-screen flex flex-col font-body bg-background text-text-primary selection:bg-accent selection:text-white scroll-smooth">
         <Header />
         <main className="flex-1">
           {children}

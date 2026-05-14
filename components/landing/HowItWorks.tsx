@@ -1,45 +1,158 @@
+'use client';
+
+import { motion } from 'motion/react';
+
+const steps = [
+  {
+    step: 1,
+    emoji: '🔗',
+    title: 'Paste your URL',
+    description: 'Drop in your landing page URL or paste your copy directly. We extract all the visible text that your visitors actually read.',
+    color: 'zinc',
+    delay: 0,
+  },
+  {
+    step: 2,
+    emoji: '$',
+    title: 'Pay once ($5)',
+    description: 'No subscriptions, no forced accounts. Just a one-time secure payment. Indian users automatically see location-based pricing.',
+    color: 'accent',
+    delay: 0.1,
+  },
+  {
+    step: 3,
+    emoji: '📊',
+    title: 'Get your audit',
+    description: 'In 60 seconds, get a brutal, 10-point diagnostic report. See your exact conversion bottlenecks and how to fix them today.',
+    color: 'green',
+    delay: 0.2,
+  },
+];
+
+const colorMap = {
+  zinc: {
+    bg: 'from-zinc-500/10 to-zinc-500/5',
+    border: 'border-zinc-500/20',
+    icon: 'bg-zinc-900 border-zinc-800',
+    bar: 'from-zinc-600 to-zinc-500',
+  },
+  accent: {
+    bg: 'from-emerald-500/10 to-emerald-500/5',
+    border: 'border-emerald-500/30',
+    icon: 'bg-emerald-950 border-emerald-900/50',
+    bar: 'from-emerald-600 to-emerald-400',
+  },
+  green: {
+    bg: 'from-green-500/10 to-green-500/5',
+    border: 'border-green-500/30',
+    icon: 'bg-green-950 border-green-900/50',
+    bar: 'from-green-600 to-green-400',
+  },
+};
+
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="py-24 bg-surface/50 border-y border-border">
-      <div className="container mx-auto px-4">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl font-display font-bold mb-4">How it works</h2>
-          <p className="text-zinc-400">Stop guessing why visitors aren't converting.</p>
-        </div>
-        
-        <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-          <div className="bg-background rounded-xl p-8 border border-border relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-1 bg-zinc-800" />
-            <div className="w-12 h-12 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-xl mb-6">
-              🔗
-            </div>
-            <h3 className="text-xl font-bold mb-2">1. Paste your URL</h3>
-            <p className="text-zinc-400 text-sm leading-relaxed">
-              Drop in your landing page URL or paste your copy directly. We extract all the visible text that your visitors actually read.
-            </p>
-          </div>
+    <section id="how-it-works" className="py-24 relative">
+      {/* Background gradient */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0A0A] via-[#0A0A0A]/50 to-[#0A0A0A]" />
+      
+      <div className="container mx-auto px-4 relative z-10">
+        <motion.div
+          className="text-center mb-16"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+        >
+          <motion.h2
+            className="text-4xl font-bold mb-4 text-white"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            How it works
+          </motion.h2>
+          <motion.p
+            className="text-zinc-400 text-lg"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.2 }}
+          >
+            Stop guessing why visitors aren't converting.
+          </motion.p>
+        </motion.div>
 
-          <div className="bg-background rounded-xl p-8 border border-border relative overflow-hidden glow-effect">
-            <div className="absolute top-0 left-0 w-full h-1 bg-accent" />
-            <div className="w-12 h-12 rounded-full bg-red-950 border border-red-900 flex items-center justify-center text-xl font-bold text-accent mb-6">
-              $
-            </div>
-            <h3 className="text-xl font-bold mb-2">2. Pay once ($5)</h3>
-            <p className="text-zinc-400 text-sm leading-relaxed">
-              No subscriptions, no forced accounts. Just a one-time secure payment. Indian users automatically see location-based pricing.
-            </p>
-          </div>
+        <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          {steps.map((item, i) => {
+            const colors = colorMap[item.color as keyof typeof colorMap];
+            return (
+              <motion.div
+                key={item.step}
+                className={`
+                  group relative p-8 rounded-2xl
+                  bg-gradient-to-br ${colors.bg}
+                  border ${colors.border}
+                  glass-card
+                  transition-all duration-500
+                  hover:shadow-[0_20px_60px_rgba(0,0,0,0.5),0_0_60px_rgba(16,185,129,0.1)]
+                `}
+                initial={{ opacity: 0, y: 40, scale: 0.95 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.2 + i * 0.1 }}
+                whileHover={{ y: -8, scale: 1.02 }}
+              >
+                {/* Top bar with animation */}
+                <motion.div
+                  className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${colors.bar} rounded-t-2xl`}
+                  initial={{ scaleX: 0, originX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.5 + i * 0.1, duration: 0.8 }}
+                />
 
-          <div className="bg-background rounded-xl p-8 border border-border relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-1 bg-green-500" />
-            <div className="w-12 h-12 rounded-full bg-green-950 border border-green-900 flex items-center justify-center text-xl mb-6">
-              📊
-            </div>
-            <h3 className="text-xl font-bold mb-2">3. Get your audit</h3>
-            <p className="text-zinc-400 text-sm leading-relaxed">
-              In 60 seconds, get a brutal, 10-point diagnostic report. See your exact conversion bottlenecks and how to fix them today.
-            </p>
-          </div>
+                {/* Icon */}
+                <motion.div
+                  className={`w-14 h-14 rounded-xl flex items-center justify-center text-2xl mb-6 ${colors.icon}`}
+                  whileHover={{ scale: 1.1, rotate: 5 }}
+                  transition={{ type: 'spring', stiffness: 300 }}
+                >
+                  {item.emoji}
+                </motion.div>
+
+                {/* Step number */}
+                <div className="absolute top-6 right-6 w-8 h-8 rounded-lg glass flex items-center justify-center text-[10px] font-bold text-zinc-500">
+                  0{item.step}
+                </div>
+
+                <motion.h3
+                  className="text-xl font-bold mb-3 text-white"
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.3 + i * 0.1 }}
+                >
+                  {item.title}
+                </motion.h3>
+
+                <motion.p
+                  className="text-zinc-400 text-sm leading-relaxed"
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.4 + i * 0.1 }}
+                >
+                  {item.description}
+                </motion.p>
+
+                {/* Hover glow */}
+                <motion.div
+                  className={`absolute -bottom-10 -right-10 w-32 h-32 rounded-full bg-gradient-to-br ${colors.bg} blur-[40px] opacity-0 transition-opacity duration-500 group-hover:opacity-100`}
+                />
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>
