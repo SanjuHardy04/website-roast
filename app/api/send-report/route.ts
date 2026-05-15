@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
-import { getResend } from '@/lib/resend';
 
 export async function POST(req: NextRequest) {
   try {
@@ -8,6 +7,11 @@ export async function POST(req: NextRequest) {
 
     if (!report_id || !email) {
       return NextResponse.json({ error: 'Missing required parameters' }, { status: 400 });
+    }
+
+    const accessKey = process.env.WEB3FORMS_ACCESS_KEY;
+    if (!accessKey) {
+      return NextResponse.json({ error: 'Email service not configured. Set WEB3FORMS_ACCESS_KEY.' }, { status: 500 });
     }
 
     // Fetch report data
@@ -21,48 +25,61 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Report not found' }, { status: 404 });
     }
 
-    // Generate HTML
-    const emailHtml = `
-      <div style="background-color: #0A0A0B; color: #F4F4F5; font-family: sans-serif; padding: 40px 20px;">
-        <h1 style="color: white; margin-bottom: 20px;">RoastMyPage Audit</h1>
-        <p>Your landing page scored <strong style="font-size: 24px; color: ${report.overall_score >= 7 ? '#22C55E' : report.overall_score >= 5 ? '#F59E0B' : '#FF4D4D'};">${report.overall_score}/10</strong></p>
-        <p><strong>Biggest Conversion Killer:</strong> ${report.biggest_killer}</p>
-        
-        <h2 style="color: white; margin-top: 30px;">Dimensions</h2>
-        ${report.dimensions.map((dim: any) => `
-          <div style="margin-bottom: 15px; padding: 10px; border-left: 2px solid ${dim.score >= 7 ? '#22C55E' : dim.score >= 5 ? '#F59E0B' : '#FF4D4D'}; background-color: #111114;">
-            <p style="margin: 0;"><strong>${dim.icon} ${dim.name}: ${dim.score}/10</strong></p>
-            <p style="margin: 5px 0 0 0; color: #71717A;">${dim.reason}</p>
-            ${dim.rewrite ? `<p style="margin: 10px 0 0 0; padding: 10px; background-color: rgba(255, 77, 77, 0.1); color: #FF4D4D;">💡 <strong>Fix:</strong> ${dim.rewrite}</p>` : ''}
-          </div>
-        `).join('')}
-        
-        <div style="margin-top: 40px;">
-          <a href="${process.env.NEXT_PUBLIC_APP_URL || ''}/report/${report_id}" style="background-color: white; color: black; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 4px;">View Full Interactive Report</a>
-        </div>
-      </div>
-    `;
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || '';
+    const reportLink = `${appUrl}/report/${report_id}`;
 
-    const { data, error } = await getResend().emails.send({
-      from: 'RoastMyPage <hello@roastmypage.com>',
-      to: [email],
-      subject: `Your landing page scored ${report.overall_score}/10 — here's why`,
-      html: emailHtml,
+    // Format dimensions as readable text
+    const dimensionsText = report.dimensions
+      .map((dim: any) => {
+        let text = `${dim.icon} ${dim.name}: ${dim.score}/10\n   ${dim.reason}`;
+        if (dim.rewrite) text += `\n   Fix: ${dim.rewrite}`;
+        return text;
+      })
+      .join('\n\n');
+
+    // Format quick wins as readable text
+    const quickWinsText = (report.quick_wins || [])
+      .sort((a: any, b: any) => a.rank - b.rank)
+      .map((w: any) => `${w.rank}. ${w.fix} [Impact: ${w.impact}]`)
+      .join('\n');
+
+    // Send via Web3Forms
+    const response = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        access_key: accessKey,
+        subject: `Your landing page scored ${report.overall_score}/10`,
+        from_name: 'RoastMyPage',
+        email: email,
+        'Report Score': `${report.overall_score}/10`,
+        'Summary': report.overall_summary,
+        'Biggest Killer': report.biggest_killer,
+        'Dimensions': dimensionsText,
+        'Quick Wins': quickWinsText,
+        'View Full Report': reportLink,
+      }),
     });
 
-    if (error) {
-      console.error('Resend Error:', error);
-      return NextResponse.json({ error: 'Failed to send email' }, { status: 500 });
+    const result = await response.json();
+
+    if (!result.success) {
+      console.error('Web3Forms Error:', JSON.stringify(result, null, 2));
+      return NextResponse.json({ error: result.message || 'Failed to send email' }, { status: 500 });
     }
 
-    // Save to email_deliveries
-    await supabaseAdmin.from('email_deliveries').insert({
-      report_id,
-      email,
-      status: 'sent',
-      resend_id: data?.id,
-      sent_at: new Date().toISOString()
-    });
+    // Log to email_deliveries (non-critical)
+    try {
+      await supabaseAdmin.from('email_deliveries').insert({
+        report_id,
+        email,
+        status: 'sent',
+        resend_id: null,
+        sent_at: new Date().toISOString()
+      });
+    } catch (dbErr) {
+      console.error('Failed to log email delivery:', dbErr);
+    }
 
     return NextResponse.json({ success: true });
   } catch (error: any) {

@@ -2,23 +2,23 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ReportView } from '@/components/roast/ReportView';
 import { ReportActions } from '@/components/roast/ReportActions';
+import { supabaseAdmin } from '@/lib/supabase';
 
 async function getReport(id: string) {
-  // If we are server-side, we should hit the DB directly or use absolute URL
-  // But we can hit our API route with absolute URL if defined
-  try {
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || 'http://localhost:3000';
-    const res = await fetch(`${appUrl}/api/report/${id}`, { cache: 'no-store' });
-    if (!res.ok) return null;
-    return res.json();
-  } catch (e) {
-    return null;
-  }
+  const { data: report, error } = await supabaseAdmin
+    .from('reports')
+    .select('*')
+    .eq('id', id)
+    .single();
+    
+  if (error || !report) return null;
+  return report;
 }
 
 // Generate minimal metadata
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
-  const report = await getReport(params.id);
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const report = await getReport(id);
   if (!report) return { title: 'Report Not Found' };
   
   return {
@@ -32,8 +32,12 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   };
 }
 
-export default async function ReportPage({ params }: { params: { id: string } }) {
-  const reportData = await getReport(params.id);
+export default async function ReportPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const reportData = await getReport(id);
+  
+  console.log("Report page loaded. ID:", id);
+  console.log("Report data:", reportData ? "Found" : "Not found");
   
   if (!reportData) {
     notFound();
@@ -52,13 +56,13 @@ export default async function ReportPage({ params }: { params: { id: string } })
     <>
       <div className="container mx-auto px-4 min-h-screen">
         <ReportView 
-          reportId={params.id} 
+          reportId={id} 
           report={report} 
           url={reportData.page_url} 
           isSample={reportData.is_sample} 
         />
       </div>
-      <ReportActions reportId={params.id} report={report} />
+      <ReportActions reportId={id} report={report} url={reportData.page_url} />
     </>
   );
 }

@@ -26,7 +26,7 @@ const sampleReport = {
       id: "headline_clarity",
       name: "Headline Clarity",
       score: 3,
-      icon: "📢",
+      icon: "🔍",
       reason: "\"Unleash operational synergy\" means nothing to a tired founder.",
       rewrite: "Save 10 hours a week on bookkeeping."
     },

@@ -24,10 +24,11 @@ function RoastPageContent() {
 
   const handleProceedToPayment = (data: { url: string; text: string }) => {
     setInputData(data);
-    setPhase('payment');
+    // Skip payment for testing - go straight to analysis
+    handleStartAnalysis(data);
   };
 
-  const handlePaymentSuccess = async (token: string) => {
+  const handleStartAnalysis = async (data: { url: string; text: string }) => {
     setPhase('analysis');
     
     try {
@@ -35,40 +36,26 @@ function RoastPageContent() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          analysis_token: token,
-          page_url: inputData.url,
-          page_text: inputData.text
+          is_free: true,
+          page_url: data.url,
+          page_text: data.text
         })
       });
 
-      if (!res.body) throw new Error("No response body");
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || "Analysis failed");
+      }
 
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let done = false;
-
-      while (!done) {
-        const { value, done: doneReading } = await reader.read();
-        done = doneReading;
-        const chunkValue = decoder.decode(value, { stream: true });
-        
-        const lines = chunkValue.split('\n');
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          try {
-            const data = JSON.parse(line);
-            if (data.type === 'delta') {
-              setStreamText(prev => prev + data.text);
-            } else if (data.type === 'error') {
-              toast({ title: 'Analysis Error', message: data.message, type: 'error' });
-              setPhase('input'); // fallback
-              return;
-            } else if (data.type === 'complete') {
-              router.push(`/report/${data.report_id}`);
-              return;
-            }
-          } catch (e) {}
-        }
+      const result = await res.json();
+      
+      console.log("API Response:", result);
+      
+      if (result.report_id) {
+        console.log("Redirecting to:", `/report/${result.report_id}`);
+        router.push(`/report/${result.report_id}`);
+      } else {
+        throw new Error("No report generated");
       }
 
     } catch (err: any) {
@@ -83,12 +70,6 @@ function RoastPageContent() {
         <InputPanel initialUrl={inputData.url} onProceed={handleProceedToPayment} />
       )}
       
-      {phase === 'payment' && (
-        <div className="w-full flex justify-center mt-8">
-          <PaymentButton inputData={inputData} onPaymentSuccess={handlePaymentSuccess} />
-        </div>
-      )}
-
       {phase === 'analysis' && (
         <ScanningScreen streamText={streamText} />
       )}

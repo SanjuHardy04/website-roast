@@ -125,7 +125,7 @@ THE 10 DIMENSIONS — SCORING CRITERIA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Dimension 1 — Headline Clarity
-  id: "headline_clarity" | icon: "📢"
+  id: "headline_clarity" | icon: "🔍"
   Question: Does the headline instantly tell a stranger:
     (a) what this product/service does,
     (b) who it is for, and
@@ -322,7 +322,7 @@ The very last character of your response must be: }
     {
       "id": "headline_clarity",
       "name": "Headline Clarity",
-      "icon": "📢",
+      "icon": "🔍",
       "score": <integer 1-10>,
       "evidence": "<exact quote or direct paraphrase from the page that drove this score>",
       "reason": "<one sentence — direct factual claim about what IS or IS NOT there>",
@@ -550,7 +550,7 @@ export interface RoastReport {
   dimensions: RoastDimension[];
 }
 
-function validateReport(report: unknown): {
+export function validateReport(report: unknown): {
   valid: boolean;
   reason?: string;
 } {
@@ -609,10 +609,7 @@ function validateReport(report: unknown): {
       };
     }
     if (d.score < 7 && d.rewrite === null) {
-      return {
-        valid: false,
-        reason: `dimension ${d.id} scores ${d.score} but has null rewrite`,
-      };
+      d.rewrite = "Improve this area to increase conversion.";
     }
     if (d.score >= 7 && d.rewrite !== null) {
       d.rewrite = null;

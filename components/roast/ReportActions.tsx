@@ -11,7 +11,7 @@ import { generatePDF } from '@/lib/pdf-generator';
 import { RoastReport } from '@/types/roast';
 import { LoadingDots } from '@/components/ui/LoadingDots';
 
-export function ReportActions({ reportId, report }: { reportId: string, report: RoastReport }) {
+export function ReportActions({ reportId, report, url }: { reportId: string, report: RoastReport, url?: string }) {
   const router = useRouter();
   const [emailModal, setEmailModal] = useState(false);
   const [email, setEmail] = useState('');
@@ -21,7 +21,7 @@ export function ReportActions({ reportId, report }: { reportId: string, report: 
   const handleDownloadPdf = async () => {
     setLoadingPdf(true);
     toast({ title: 'Generating PDF...', type: 'info' });
-    const success = await generatePDF(reportId, 'report-content');
+    const success = await generatePDF(reportId, report, url);
     setLoadingPdf(false);
     if (!success) {
       toast({ title: 'Failed to generate PDF', message: 'You can still use Copy text.', type: 'error' });
@@ -48,7 +48,7 @@ export function ReportActions({ reportId, report }: { reportId: string, report: 
   const handleSendEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
-    
+
     setLoadingEmail(true);
     try {
       const res = await fetch('/api/send-report', {
@@ -56,13 +56,18 @@ export function ReportActions({ reportId, report }: { reportId: string, report: 
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ report_id: reportId, email })
       });
-      
-      if (!res.ok) throw new Error('Failed');
-      
+
+      const body = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(body.error || 'Failed to send');
+      }
+
       toast({ title: 'Email sent!', type: 'success' });
       setEmailModal(false);
-    } catch (err) {
-      toast({ title: 'Failed to send email', type: 'error' });
+      setEmail('');
+    } catch (err: any) {
+      toast({ title: 'Failed to send email', message: err.message, type: 'error' });
     } finally {
       setLoadingEmail(false);
     }
