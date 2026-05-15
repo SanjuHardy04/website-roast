@@ -29,7 +29,8 @@ export async function generateRoast(input: {
       .trim()
       .replace(/^```json\s*/i, "")
       .replace(/^```\s*/i, "")
-      .replace(/\s*```$/i, "");
+      .replace(/\s*```$/i, "")
+      .replace(/\\u\{([0-9A-Fa-f]+)\}/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)));
 
     const parsed: RoastReport = JSON.parse(cleaned);
 

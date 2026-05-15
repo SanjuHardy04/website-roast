@@ -29,7 +29,8 @@ export async function generateRoast(input: {
     if (!rawText) {
       return { data: null, error: 'Empty response from Gemini' };
     }
-    const parsed: RoastReport = JSON.parse(rawText);
+    const cleaned = rawText.replace(/\\u\{([0-9A-Fa-f]+)\}/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)));
+    const parsed: RoastReport = JSON.parse(cleaned);
 
     const validated = validateReport(parsed);
     if (!validated.valid) {
