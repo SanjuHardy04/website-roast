@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
-import { generateRoast } from '@/lib/groq';
+import { generateRoastWithFallback } from '@/lib/provider';
 import { fetchAndExtractText } from '@/lib/url-fetcher';
 import { generateHash } from '@/lib/utils';
 import { getRedis } from '@/lib/redis';
@@ -86,12 +86,12 @@ export async function POST(req: NextRequest) {
 
     const contentHash = generateHash(finalContent);
 
-    const { data: parsedData, error: aiError } = await generateRoast({
+    const { data: parsedData, error: aiError, provider } = await generateRoastWithFallback({
       pageText: finalContent,
       pageUrl: page_url,
     });
 
-    console.log("AI Response:", aiError ? `Error: ${aiError}` : "Success");
+    console.log(`AI Provider: ${provider || "none"}`, aiError ? `Error: ${aiError}` : "Success");
     console.log("Parsed Data:", parsedData ? `Score: ${parsedData.overall_score}` : "null");
 
     if (aiError || !parsedData) {
