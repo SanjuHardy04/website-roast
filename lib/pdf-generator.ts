@@ -5,9 +5,8 @@ import React from 'react';
 
 export async function generatePDF(reportId: string, report: RoastReport, url?: string) {
   try {
-    const blob = await pdf(
-      React.createElement(RoastReportPDF, { report, url })
-    ).toBlob();
+    const element = React.createElement(RoastReportPDF, { report, url });
+    const blob = await (pdf as any)(element).toBlob();
 
     const downloadUrl = URL.createObjectURL(blob);
     const link = document.createElement('a');

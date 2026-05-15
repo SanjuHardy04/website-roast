@@ -26,6 +26,9 @@ export async function generateRoast(input: {
     });
 
     const rawText = response.text;
+    if (!rawText) {
+      return { data: null, error: 'Empty response from Gemini' };
+    }
     const parsed: RoastReport = JSON.parse(rawText);
 
     const validated = validateReport(parsed);
