@@ -30,7 +30,15 @@ export async function generateRoast(input: {
       .replace(/^```json\s*/i, "")
       .replace(/^```\s*/i, "")
       .replace(/\s*```$/i, "")
-      .replace(/\\u\{([0-9A-Fa-f]+)\}/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)));
+      // Convert ES2015 unicode escapes {XXXX} to standard JSON \uXXXX
+      .replace(/\\u\{([0-9A-Fa-f]+)\}/g, (_: string, hex: string) => {
+        const cp = parseInt(hex, 16);
+        if (cp <= 0xFFFF) return `\\u${cp.toString(16).padStart(4, '0')}`;
+        // For codepoints above BMP, encode as surrogate pair
+        const hi = Math.floor((cp - 0x10000) / 0x400) + 0xD800;
+        const lo = ((cp - 0x10000) % 0x400) + 0xDC00;
+        return `\\u${hi.toString(16).padStart(4, '0')}\\u${lo.toString(16).padStart(4, '0')}`;
+      });
 
     const parsed: RoastReport = JSON.parse(cleaned);
 
@@ -40,7 +48,26 @@ export async function generateRoast(input: {
     }
 
     return { data: parsed, error: null };
-  } catch (err) {
+  } catch (err: any) {
+    // Groq returns failed_generation when JSON validation fails server-side
+    const failedGen = err?.error?.failed_generation || err?.failed_generation;
+    if (failedGen) {
+      try {
+        const cleaned = failedGen
+          .replace(/\\u\{([0-9A-Fa-f]+)\}/g, (_: string, hex: string) => {
+            const cp = parseInt(hex, 16);
+            if (cp <= 0xFFFF) return `\\u${cp.toString(16).padStart(4, '0')}`;
+            const hi = Math.floor((cp - 0x10000) / 0x400) + 0xD800;
+            const lo = ((cp - 0x10000) % 0x400) + 0xDC00;
+            return `\\u${hi.toString(16).padStart(4, '0')}\\u${lo.toString(16).padStart(4, '0')}`;
+          });
+        const parsed: RoastReport = JSON.parse(cleaned);
+        const validated = validateReport(parsed);
+        if (validated.valid) {
+          return { data: parsed, error: null };
+        }
+      } catch { /* ignore parse failure */ }
+    }
     return {
       data: null,
       error: `Groq Error: ${err instanceof Error ? err.message : "Unknown error"}`,

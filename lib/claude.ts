@@ -125,7 +125,7 @@ THE 10 DIMENSIONS — SCORING CRITERIA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Dimension 1 — Headline Clarity
-  id: "headline_clarity" | icon: "🔍"
+  id: "headline_clarity" | icon: "search"
   Question: Does the headline instantly tell a stranger:
     (a) what this product/service does,
     (b) who it is for, and
@@ -136,7 +136,7 @@ Dimension 1 — Headline Clarity
   Rewrite format: provide the exact replacement headline text.
 
 Dimension 2 — Value Proposition
-  id: "value_proposition" | icon: "💎"
+  id: "value_proposition" | icon: "diamond"
   Question: Is the core benefit specific, measurable, and
   believable? Does it say WHY this over an alternative?
   Score 7+ requires: specific outcome + believable claim +
@@ -147,7 +147,7 @@ Dimension 2 — Value Proposition
     actual numbers, timeframes, or outcomes from the page.
 
 Dimension 3 — CTA Strength
-  id: "cta_strength" | icon: "🎯"
+  id: "cta_strength" | icon: "target"
   Question: Is there a primary call to action that is:
     (a) visible above the fold or very early,
     (b) uses action language (verb + outcome),
@@ -159,7 +159,7 @@ Dimension 3 — CTA Strength
   Rewrite format: provide the exact replacement CTA button text.
 
 Dimension 4 — Trust Signals
-  id: "trust_signals" | icon: "🛡️"
+  id: "trust_signals" | icon: "shield"
   Question: Are there elements that make a first-time visitor
   trust this business? Count from: security badges, guarantees,
   return policy, team/founder info, press mentions, awards,
@@ -171,7 +171,7 @@ Dimension 4 — Trust Signals
     based on what this business sells.
 
 Dimension 5 — Social Proof
-  id: "social_proof" | icon: "⭐"
+  id: "social_proof" | icon: "star"
   Question: Are there testimonials, reviews, case studies,
   customer counts, logos, or ratings present? Are they specific
   and credible (named person, company, real outcome)?
@@ -182,7 +182,7 @@ Dimension 5 — Social Proof
     format they should collect based on their product.
 
 Dimension 6 — Objections Handled
-  id: "objections" | icon: "🔒"
+  id: "objections" | icon: "lock"
   Question: Does the page address the top 3 reasons someone
   would NOT buy? (Price, complexity, trust, risk, timing, etc.)
   Identify the 3 most likely objections for this specific offer
@@ -194,7 +194,7 @@ Dimension 6 — Objections Handled
     and provide one sentence to handle the most critical one.
 
 Dimension 7 — Readability
-  id: "readability" | icon: "📖"
+  id: "readability" | icon: "book"
   Question: Can a visitor scan and understand the offer in
   under 10 seconds? Judge by: sentence length (under 20 words),
   paragraph length (under 4 lines), use of subheadings, bullet
@@ -206,7 +206,7 @@ Dimension 7 — Readability
     (e.g., "Break paragraph 2 into 3 bullets: ...").
 
 Dimension 8 — Urgency / FOMO
-  id: "urgency" | icon: "⏰"
+  id: "urgency" | icon: "clock"
   Question: Is there a reason to act NOW rather than later?
   Count: limited spots, deadline, price increase, early access,
   limited stock, time-sensitive bonus, or social momentum.
@@ -219,7 +219,7 @@ Dimension 8 — Urgency / FOMO
     appropriate to what this business sells.
 
 Dimension 9 — Next-Step Friction
-  id: "friction" | icon: "🚀"
+  id: "friction" | icon: "rocket"
   Question: How many steps, fields, or decisions stand between
   the visitor and the conversion? Fewer = better.
   Count: form fields, required account creation, multi-step
@@ -231,7 +231,7 @@ Dimension 9 — Next-Step Friction
   Rewrite format: describe exactly one friction point to remove.
 
 Dimension 10 — Mobile & Speed
-  id: "mobile_speed" | icon: "📱"
+  id: "mobile_speed" | icon: "mobile"
   Question: Are there signals of mobile optimization or speed
   focus? This includes: responsive design mentions, fast load
   claims, AMP, image optimization, no horizontal scroll,
@@ -304,6 +304,9 @@ Return ONLY the JSON object below.
 No explanation before it. No markdown fences around it.
 No "Here is the analysis:" before it.
 No comments inside the JSON.
+CRITICAL: Do NOT use any emoji or unicode characters in the JSON.
+All text values must use plain ASCII characters only.
+The "icon" field must use the exact lowercase text identifier shown (e.g. "search", "diamond").
 The very first character of your response must be: {
 The very last character of your response must be: }
 
@@ -322,7 +325,7 @@ The very last character of your response must be: }
     {
       "id": "headline_clarity",
       "name": "Headline Clarity",
-      "icon": "🔍",
+      "icon": "search",
       "score": <integer 1-10>,
       "evidence": "<exact quote or direct paraphrase from the page that drove this score>",
       "reason": "<one sentence — direct factual claim about what IS or IS NOT there>",
@@ -331,7 +334,7 @@ The very last character of your response must be: }
     {
       "id": "value_proposition",
       "name": "Value Proposition",
-      "icon": "💎",
+      "icon": "diamond",
       "score": <integer 1-10>,
       "evidence": "<exact quote or direct paraphrase>",
       "reason": "<one sentence>",
@@ -340,7 +343,7 @@ The very last character of your response must be: }
     {
       "id": "cta_strength",
       "name": "CTA Strength",
-      "icon": "🎯",
+      "icon": "target",
       "score": <integer 1-10>,
       "evidence": "<exact quote or direct paraphrase>",
       "reason": "<one sentence>",
@@ -349,7 +352,7 @@ The very last character of your response must be: }
     {
       "id": "trust_signals",
       "name": "Trust Signals",
-      "icon": "🛡️",
+      "icon": "shield",
       "score": <integer 1-10>,
       "evidence": "<exact quote or direct paraphrase>",
       "reason": "<one sentence>",
@@ -358,7 +361,7 @@ The very last character of your response must be: }
     {
       "id": "social_proof",
       "name": "Social Proof",
-      "icon": "⭐",
+      "icon": "star",
       "score": <integer 1-10>,
       "evidence": "<exact quote or direct paraphrase>",
       "reason": "<one sentence>",
@@ -367,7 +370,7 @@ The very last character of your response must be: }
     {
       "id": "objections",
       "name": "Objections Handled",
-      "icon": "🔒",
+      "icon": "lock",
       "score": <integer 1-10>,
       "evidence": "<exact quote or direct paraphrase>",
       "reason": "<one sentence>",
@@ -376,7 +379,7 @@ The very last character of your response must be: }
     {
       "id": "readability",
       "name": "Readability",
-      "icon": "📖",
+      "icon": "book",
       "score": <integer 1-10>,
       "evidence": "<exact quote or direct paraphrase>",
       "reason": "<one sentence>",
@@ -385,7 +388,7 @@ The very last character of your response must be: }
     {
       "id": "urgency",
       "name": "Urgency / FOMO",
-      "icon": "⏰",
+      "icon": "clock",
       "score": <integer 1-10>,
       "evidence": "<exact quote or direct paraphrase>",
       "reason": "<one sentence>",
@@ -394,7 +397,7 @@ The very last character of your response must be: }
     {
       "id": "friction",
       "name": "Next-Step Friction",
-      "icon": "🚀",
+      "icon": "rocket",
       "score": <integer 1-10>,
       "evidence": "<exact quote or direct paraphrase>",
       "reason": "<one sentence>",
@@ -403,7 +406,7 @@ The very last character of your response must be: }
     {
       "id": "mobile_speed",
       "name": "Mobile & Speed",
-      "icon": "📱",
+      "icon": "mobile",
       "score": <integer 1-10>,
       "evidence": "<exact quote or direct paraphrase>",
       "reason": "<one sentence>",

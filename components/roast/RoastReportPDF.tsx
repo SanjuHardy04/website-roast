@@ -1,6 +1,19 @@
 import { Document, Page, View, Text, Svg, Circle, Defs, LinearGradient, Stop } from '@react-pdf/renderer';
 import { RoastReport, DimensionScore, QuickWin } from '@/types/roast';
 
+const ICON_MAP: Record<string, string> = {
+  search: '🔍',
+  diamond: '💎',
+  target: '🎯',
+  shield: '🛡️',
+  star: '⭐',
+  lock: '🔒',
+  book: '📖',
+  clock: '⏰',
+  rocket: '🚀',
+  mobile: '📱',
+};
+
 // Color palette
 const colors = {
   bg: '#0A0A0B',
@@ -85,7 +98,7 @@ const DimensionCard = ({ dim }: { dim: DimensionScore }) => {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={{ width: 28, height: 28, borderRadius: 6, backgroundColor: `${color}15`, borderWidth: 1, borderColor: `${color}20`, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: 14 }}>{dim.icon}</Text>
+            <Text style={{ fontSize: 14 }}>{ICON_MAP[dim.icon] || dim.icon}</Text>
           </View>
           <Text style={{ fontSize: 11, fontWeight: 'bold', color: colors.text }}>{dim.name}</Text>
         </View>

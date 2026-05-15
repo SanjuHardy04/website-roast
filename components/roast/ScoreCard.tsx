@@ -5,6 +5,19 @@ import { motion, useInView } from 'motion/react';
 import { DimensionScore } from '@/types/roast';
 import { cn } from '@/lib/utils';
 
+const ICON_MAP: Record<string, string> = {
+  search: '🔍',
+  diamond: '💎',
+  target: '🎯',
+  shield: '🛡️',
+  star: '⭐',
+  lock: '🔒',
+  book: '📖',
+  clock: '⏰',
+  rocket: '🚀',
+  mobile: '📱',
+};
+
 interface ScoreCardProps {
   score: DimensionScore;
   index: number;
@@ -118,7 +131,7 @@ export function ScoreCard({ score, index }: ScoreCardProps) {
               ${isHovered ? 'scale-110 shadow-lg' : ''}
               transition-all duration-300
             `}>
-              {score.icon}
+              {ICON_MAP[score.icon] || score.icon}
             </div>
             <h3 className="text-sm sm:text-base font-bold text-white">{score.name}</h3>
           </motion.div>
