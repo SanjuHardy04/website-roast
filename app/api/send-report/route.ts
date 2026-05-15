@@ -61,7 +61,14 @@ export async function POST(req: NextRequest) {
       }),
     });
 
-    const result = await response.json();
+    const responseText = await response.text();
+    let result: any;
+    try {
+      result = JSON.parse(responseText);
+    } catch {
+      console.error('Web3Forms non-JSON response:', responseText.slice(0, 500));
+      return NextResponse.json({ error: 'Email service returned an invalid response' }, { status: 500 });
+    }
 
     if (!result.success) {
       console.error('Web3Forms Error:', JSON.stringify(result, null, 2));
