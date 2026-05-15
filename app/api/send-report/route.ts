@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
 
+export const maxDuration = 30;
+
 export async function POST(req: NextRequest) {
   try {
     const { report_id, email } = await req.json();
@@ -25,7 +27,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Report not found' }, { status: 404 });
     }
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || '';
+    const appUrl = process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || '';
     const reportLink = `${appUrl}/report/${report_id}`;
 
     // Format dimensions as readable text
@@ -61,13 +63,25 @@ export async function POST(req: NextRequest) {
       }),
     });
 
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`Web3Forms HTTP ${response.status}:`, errorText.slice(0, 500));
+      return NextResponse.json({
+        error: `Email service error (HTTP ${response.status})`,
+        detail: errorText.slice(0, 200),
+      }, { status: 502 });
+    }
+
     const responseText = await response.text();
     let result: any;
     try {
       result = JSON.parse(responseText);
     } catch {
       console.error('Web3Forms non-JSON response:', responseText.slice(0, 500));
-      return NextResponse.json({ error: 'Email service returned an invalid response' }, { status: 500 });
+      return NextResponse.json({
+        error: 'Email service returned an invalid response',
+        detail: responseText.slice(0, 200),
+      }, { status: 502 });
     }
 
     if (!result.success) {
