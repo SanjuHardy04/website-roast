@@ -87,13 +87,16 @@ export function Footer() {
           </motion.div>
         </div>
 
-        <motion.div 
-          className="text-center mt-12"
+        <motion.div
+          className="text-center mt-8"
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ delay: 0.5 }}
         >
+          <p className="text-[9px] sm:text-[10px] text-zinc-600 tracking-widest mb-3">
+            AI-generated analysis — results may vary. Always verify before implementing.
+          </p>
           <span className="text-[10px] text-zinc-600 tracking-widest">©{new Date().getFullYear()} ROAST MY PAGE™</span>
         </motion.div>
       </div>

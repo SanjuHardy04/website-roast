@@ -98,20 +98,25 @@ export function InputPanel({ initialUrl = '', onProceed }: InputPanelProps) {
             </div>
           )}
 
-          <div className="pt-5 border-t border-white/10 flex justify-end">
-            <motion.div
-              whileHover={{ scale: isValid ? 1.02 : 1 }}
-              whileTap={{ scale: isValid ? 0.98 : 1 }}
-            >
-              <Button 
-                size="lg" 
-                onClick={() => onProceed({ url: mode === 'url' ? url : '', text: mode === 'text' ? text : '' })}
-                disabled={!isValid}
-                className="w-full sm:w-auto bg-white text-black hover:bg-zinc-200 font-bold px-6 sm:px-8 rounded-xl"
+          <div className="pt-5 border-t border-white/10">
+            <p className="text-[9px] sm:text-[10px] uppercase tracking-widest text-zinc-600 mb-4 text-center sm:text-right">
+              AI-powered analysis — results may vary
+            </p>
+            <div className="flex justify-end">
+              <motion.div
+                whileHover={{ scale: isValid ? 1.02 : 1 }}
+                whileTap={{ scale: isValid ? 0.98 : 1 }}
               >
-                Deploy Audit
-              </Button>
-            </motion.div>
+                <Button
+                  size="lg"
+                  onClick={() => onProceed({ url: mode === 'url' ? url : '', text: mode === 'text' ? text : '' })}
+                  disabled={!isValid}
+                  className="w-full sm:w-auto bg-white text-black hover:bg-zinc-200 font-bold px-6 sm:px-8 rounded-xl"
+                >
+                  Deploy Audit
+                </Button>
+              </motion.div>
+            </div>
           </div>
         </div>
       </div>

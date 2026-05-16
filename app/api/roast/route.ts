@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
     const isDemo = process.env.DEMO_MODE === 'true';
     let parsedData: any;
     let aiError: string | null = null;
-    let provider: string | undefined;
+    let provider: string | null | undefined;
 
     if (isDemo) {
       console.log("DEMO MODE — returning fake report");
