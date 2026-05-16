@@ -85,7 +85,7 @@ const DimensionCard = ({ dim }: { dim: DimensionScore }) => {
   const color = getScoreColor(dim.score);
 
   return (
-    <View style={{
+    <View wrap={false} style={{
       width: '100%',
       padding: 14,
       borderRadius: 10,
@@ -139,7 +139,7 @@ const QuickWinItem = ({ win }: { win: QuickWin }) => {
   const s = impactColors[win.impact];
 
   return (
-    <View style={{ padding: 10, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', marginBottom: 6 }}>
+    <View wrap={false} style={{ padding: 10, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', marginBottom: 6 }}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
         <View style={{ width: 22, height: 22, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(16,185,129,0.2)', alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ fontSize: 9, fontWeight: 'bold', color: colors.emerald }}>{win.rank}</Text>
