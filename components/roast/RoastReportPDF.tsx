@@ -39,7 +39,7 @@ const getScoreLabel = (score: number): string => {
   return 'Critical';
 };
 
-// Score Ring
+// Score Ring — compact
 const ScoreRing = ({ score }: { score: number }) => {
   const color = getScoreColor(score);
   const circumference = 2 * Math.PI * 42;
@@ -47,8 +47,8 @@ const ScoreRing = ({ score }: { score: number }) => {
   const label = getScoreLabel(score);
 
   return (
-    <View style={{ width: 160, height: 160, position: 'relative', alignSelf: 'center' }}>
-      <Svg width="160" height="160" viewBox="0 0 100 100">
+    <View style={{ width: 120, height: 120, position: 'relative', alignSelf: 'center' }}>
+      <Svg width="120" height="120" viewBox="0 0 100 100">
         <Defs>
           <LinearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <Stop offset="0%" stopColor={color} stopOpacity="1" />
@@ -60,10 +60,10 @@ const ScoreRing = ({ score }: { score: number }) => {
         <Circle cx="50" cy="50" r="46" fill="none" stroke={`${color}20`} strokeWidth="2" />
       </Svg>
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontSize: 36, fontWeight: 'bold', color, fontFamily: 'Helvetica-Bold' }}>{score.toFixed(1)}</Text>
-        <Text style={{ fontSize: 7, color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: 2, marginTop: 2 }}>Score</Text>
-        <View style={{ marginTop: 4, backgroundColor: color, paddingHorizontal: 10, paddingVertical: 2, borderRadius: 8 }}>
-          <Text style={{ fontSize: 7, fontWeight: 'bold', color: '#000', textTransform: 'uppercase', letterSpacing: 1 }}>{label}</Text>
+        <Text style={{ fontSize: 28, fontWeight: 'bold', color, fontFamily: 'Helvetica-Bold' }}>{score.toFixed(1)}</Text>
+        <Text style={{ fontSize: 6, color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: 2, marginTop: 2 }}>Score</Text>
+        <View style={{ marginTop: 3, backgroundColor: color, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 }}>
+          <Text style={{ fontSize: 6, fontWeight: 'bold', color: '#000', textTransform: 'uppercase', letterSpacing: 1 }}>{label}</Text>
         </View>
       </View>
     </View>
@@ -80,56 +80,56 @@ const ProgressBar = ({ score }: { score: number }) => {
   );
 };
 
-// Dimension Card — 2-column grid layout
+// Dimension Card — 2-column grid layout, compact
 const DimensionCard = ({ dim }: { dim: DimensionScore }) => {
   const color = getScoreColor(dim.score);
 
   return (
     <View style={{
       width: '48%',
-      padding: 10,
-      borderRadius: 8,
+      padding: 8,
+      borderRadius: 6,
       backgroundColor: 'rgba(0,0,0,0.3)',
       borderWidth: 1,
       borderColor: `${color}30`,
-      marginBottom: 8,
+      marginBottom: 6,
     }}>
       {/* Header row */}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <View style={{ width: 22, height: 22, borderRadius: 5, backgroundColor: `${color}15`, borderWidth: 1, borderColor: `${color}20`, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: 11 }}>{ICON_MAP[dim.icon] || dim.icon}</Text>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+          <View style={{ width: 18, height: 18, borderRadius: 4, backgroundColor: `${color}15`, borderWidth: 1, borderColor: `${color}20`, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 9 }}>{ICON_MAP[dim.icon] || dim.icon}</Text>
           </View>
-          <Text style={{ fontSize: 9, fontWeight: 'bold', color: colors.text }}>{dim.name}</Text>
+          <Text style={{ fontSize: 8, fontWeight: 'bold', color: colors.text }}>{dim.name}</Text>
         </View>
-        <Text style={{ fontSize: 13, fontWeight: 'bold', color, fontFamily: 'Helvetica-Bold' }}>{dim.score}/10</Text>
+        <Text style={{ fontSize: 11, fontWeight: 'bold', color, fontFamily: 'Helvetica-Bold' }}>{dim.score}/10</Text>
       </View>
 
       {/* Progress */}
-      <View style={{ marginBottom: 5 }}>
+      <View style={{ marginBottom: 4 }}>
         <ProgressBar score={dim.score} />
       </View>
 
       {/* Reason */}
-      <Text style={{ fontSize: 8, color: colors.textSecondary, lineHeight: 1.3, marginBottom: dim.rewrite ? 5 : 0 }}>
+      <Text style={{ fontSize: 7, color: colors.textSecondary, lineHeight: 1.2, marginBottom: dim.rewrite ? 4 : 0 }}>
         {dim.reason}
       </Text>
 
       {/* Suggested fix */}
       {dim.rewrite && (
-        <View style={{ padding: 6, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>
+        <View style={{ padding: 5, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginBottom: 2 }}>
-            <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: colors.emerald }} />
-            <Text style={{ fontSize: 6, fontWeight: 'bold', color: colors.emerald, textTransform: 'uppercase', letterSpacing: 1 }}>Fix</Text>
+            <View style={{ width: 3, height: 3, borderRadius: 2, backgroundColor: colors.emerald }} />
+            <Text style={{ fontSize: 5, fontWeight: 'bold', color: colors.emerald, textTransform: 'uppercase', letterSpacing: 1 }}>Fix</Text>
           </View>
-          <Text style={{ fontSize: 8, color: 'rgba(255,255,255,0.9)' }}>{dim.rewrite}</Text>
+          <Text style={{ fontSize: 7, color: 'rgba(255,255,255,0.9)' }}>{dim.rewrite}</Text>
         </View>
       )}
     </View>
   );
 };
 
-// Quick Win Item
+// Quick Win Item — compact
 const QuickWinItem = ({ win }: { win: QuickWin }) => {
   const impactColors = {
     high: { bg: 'rgba(239,68,68,0.1)', text: colors.red, border: 'rgba(239,68,68,0.2)' },
@@ -139,17 +139,17 @@ const QuickWinItem = ({ win }: { win: QuickWin }) => {
   const s = impactColors[win.impact];
 
   return (
-    <View style={{ padding: 8, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', marginBottom: 5 }}>
-      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
-        <View style={{ width: 18, height: 18, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(16,185,129,0.2)', alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontSize: 8, fontWeight: 'bold', color: colors.emerald }}>{win.rank}</Text>
+    <View style={{ padding: 6, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', marginBottom: 4 }}>
+      <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
+        <View style={{ width: 15, height: 15, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(16,185,129,0.2)', alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 7, fontWeight: 'bold', color: colors.emerald }}>{win.rank}</Text>
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 9, color: 'rgba(255,255,255,0.9)', marginBottom: 3, lineHeight: 1.3 }}>{win.fix}</Text>
+          <Text style={{ fontSize: 8, color: 'rgba(255,255,255,0.9)', marginBottom: 2, lineHeight: 1.2 }}>{win.fix}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-            <Text style={{ fontSize: 6, color: colors.textMuted }}>Impact:</Text>
-            <View style={{ backgroundColor: s.bg, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 3, borderWidth: 1, borderColor: s.border }}>
-              <Text style={{ fontSize: 6, fontWeight: 'bold', color: s.text, textTransform: 'uppercase' }}>{win.impact}</Text>
+            <Text style={{ fontSize: 5, color: colors.textMuted }}>Impact:</Text>
+            <View style={{ backgroundColor: s.bg, paddingHorizontal: 4, paddingVertical: 1, borderRadius: 2, borderWidth: 1, borderColor: s.border }}>
+              <Text style={{ fontSize: 5, fontWeight: 'bold', color: s.text, textTransform: 'uppercase' }}>{win.impact}</Text>
             </View>
           </View>
         </View>
@@ -161,25 +161,25 @@ const QuickWinItem = ({ win }: { win: QuickWin }) => {
 // Card wrapper with consistent styling
 const Card = ({ children, borderColor, style }: { children: React.ReactNode; borderColor?: string; style?: object }) => (
   <View style={{
-    padding: 18,
-    borderRadius: 12,
+    padding: 14,
+    borderRadius: 10,
     backgroundColor: 'rgba(255,255,255,0.03)',
     borderWidth: 1,
     borderColor: borderColor || colors.border,
-    marginBottom: 16,
+    marginBottom: 10,
     ...style,
   }}>
     {children}
   </View>
 );
 
-// Section title
+// Section title — compact
 const SectionTitle = ({ icon, title, color }: { icon: string; title: string; color: string }) => (
-  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-    <View style={{ width: 30, height: 30, borderRadius: 6, backgroundColor: `${color}15`, borderWidth: 1, borderColor: `${color}30`, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontSize: 14 }}>{icon}</Text>
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+    <View style={{ width: 24, height: 24, borderRadius: 5, backgroundColor: `${color}15`, borderWidth: 1, borderColor: `${color}30`, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ fontSize: 12 }}>{icon}</Text>
     </View>
-    <Text style={{ fontSize: 13, fontWeight: 'bold', color: colors.text, fontFamily: 'Helvetica-Bold' }}>{title}</Text>
+    <Text style={{ fontSize: 11, fontWeight: 'bold', color: colors.text, fontFamily: 'Helvetica-Bold' }}>{title}</Text>
   </View>
 );
 
@@ -187,7 +187,7 @@ const SectionTitle = ({ icon, title, color }: { icon: string; title: string; col
 export const RoastReportPDF = ({ report, url }: { report: RoastReport; url?: string }) => (
   <Document>
     {/* Page 1: Header + Score + Biggest Killer */}
-    <Page size="A4" style={{ backgroundColor: colors.bg, padding: 28, fontFamily: 'Helvetica' }}>
+    <Page size="A4" style={{ backgroundColor: colors.bg, padding: 20, fontFamily: 'Helvetica' }}>
 
       {/* Header */}
       <Card>
@@ -250,7 +250,7 @@ export const RoastReportPDF = ({ report, url }: { report: RoastReport; url?: str
     </Page>
 
     {/* Page 2: Remaining dimensions + Quick Wins */}
-    <Page size="A4" style={{ backgroundColor: colors.bg, padding: 28, fontFamily: 'Helvetica' }}>
+    <Page size="A4" style={{ backgroundColor: colors.bg, padding: 20, fontFamily: 'Helvetica' }}>
 
       {/* Dimensions — last 5 in 2-column grid */}
       <View style={{ marginBottom: 4 }}>
