@@ -85,44 +85,44 @@ const DimensionCard = ({ dim }: { dim: DimensionScore }) => {
   const color = getScoreColor(dim.score);
 
   return (
-    <View wrap={false} style={{
+    <View style={{
       width: '100%',
-      padding: 14,
-      borderRadius: 10,
+      padding: 10,
+      borderRadius: 8,
       backgroundColor: 'rgba(0,0,0,0.3)',
       borderWidth: 1,
       borderColor: `${color}30`,
-      marginBottom: 10,
+      marginBottom: 6,
     }}>
       {/* Header row */}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <View style={{ width: 28, height: 28, borderRadius: 6, backgroundColor: `${color}15`, borderWidth: 1, borderColor: `${color}20`, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: 14 }}>{ICON_MAP[dim.icon] || dim.icon}</Text>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ width: 22, height: 22, borderRadius: 5, backgroundColor: `${color}15`, borderWidth: 1, borderColor: `${color}20`, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 11 }}>{ICON_MAP[dim.icon] || dim.icon}</Text>
           </View>
-          <Text style={{ fontSize: 11, fontWeight: 'bold', color: colors.text }}>{dim.name}</Text>
+          <Text style={{ fontSize: 9, fontWeight: 'bold', color: colors.text }}>{dim.name}</Text>
         </View>
-        <Text style={{ fontSize: 16, fontWeight: 'bold', color, fontFamily: 'Helvetica-Bold' }}>{dim.score}/10</Text>
+        <Text style={{ fontSize: 13, fontWeight: 'bold', color, fontFamily: 'Helvetica-Bold' }}>{dim.score}/10</Text>
       </View>
 
       {/* Progress */}
-      <View style={{ marginBottom: 8 }}>
+      <View style={{ marginBottom: 5 }}>
         <ProgressBar score={dim.score} />
       </View>
 
       {/* Reason */}
-      <Text style={{ fontSize: 9, color: colors.textSecondary, lineHeight: 1.4, marginBottom: dim.rewrite ? 8 : 0 }}>
+      <Text style={{ fontSize: 8, color: colors.textSecondary, lineHeight: 1.3, marginBottom: dim.rewrite ? 5 : 0 }}>
         {dim.reason}
       </Text>
 
       {/* Suggested fix */}
       {dim.rewrite && (
-        <View style={{ padding: 8, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 3 }}>
-            <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: colors.emerald }} />
-            <Text style={{ fontSize: 7, fontWeight: 'bold', color: colors.emerald, textTransform: 'uppercase', letterSpacing: 1 }}>Suggested Fix</Text>
+        <View style={{ padding: 6, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginBottom: 2 }}>
+            <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: colors.emerald }} />
+            <Text style={{ fontSize: 6, fontWeight: 'bold', color: colors.emerald, textTransform: 'uppercase', letterSpacing: 1 }}>Fix</Text>
           </View>
-          <Text style={{ fontSize: 9, color: 'rgba(255,255,255,0.9)' }}>{dim.rewrite}</Text>
+          <Text style={{ fontSize: 8, color: 'rgba(255,255,255,0.9)' }}>{dim.rewrite}</Text>
         </View>
       )}
     </View>
@@ -139,17 +139,17 @@ const QuickWinItem = ({ win }: { win: QuickWin }) => {
   const s = impactColors[win.impact];
 
   return (
-    <View wrap={false} style={{ padding: 10, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', marginBottom: 6 }}>
-      <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-        <View style={{ width: 22, height: 22, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(16,185,129,0.2)', alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontSize: 9, fontWeight: 'bold', color: colors.emerald }}>{win.rank}</Text>
+    <View style={{ padding: 8, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', marginBottom: 5 }}>
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
+        <View style={{ width: 18, height: 18, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(16,185,129,0.2)', alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 8, fontWeight: 'bold', color: colors.emerald }}>{win.rank}</Text>
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 10, color: 'rgba(255,255,255,0.9)', marginBottom: 4, lineHeight: 1.4 }}>{win.fix}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Text style={{ fontSize: 7, color: colors.textMuted }}>Impact:</Text>
-            <View style={{ backgroundColor: s.bg, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 4, borderWidth: 1, borderColor: s.border }}>
-              <Text style={{ fontSize: 7, fontWeight: 'bold', color: s.text, textTransform: 'uppercase' }}>{win.impact}</Text>
+          <Text style={{ fontSize: 9, color: 'rgba(255,255,255,0.9)', marginBottom: 3, lineHeight: 1.3 }}>{win.fix}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+            <Text style={{ fontSize: 6, color: colors.textMuted }}>Impact:</Text>
+            <View style={{ backgroundColor: s.bg, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 3, borderWidth: 1, borderColor: s.border }}>
+              <Text style={{ fontSize: 6, fontWeight: 'bold', color: s.text, textTransform: 'uppercase' }}>{win.impact}</Text>
             </View>
           </View>
         </View>
