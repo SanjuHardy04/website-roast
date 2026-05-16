@@ -119,12 +119,12 @@ export function Hero() {
             {isMobile ? (
               <>
                 <span className="block">Losing</span>
-                <span className="block text-gradient">Money?</span>
+                <span className="block text-gradient">Sales?</span>
               </>
             ) : (
               <>
                 <span className="block">Losing</span>
-                <span className="block text-gradient">Money</span>
+                <span className="block text-gradient">Sales</span>
               </>
             )}
           </h1>
