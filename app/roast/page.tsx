@@ -44,7 +44,21 @@ function RoastPageContent() {
 
       if (!res.ok) {
         const error = await res.json();
-        throw new Error(error.error || "Analysis failed");
+        const titleMap: Record<string, string> = {
+          'DAILY_LIMIT': 'Daily Limit Reached',
+          'FREE_LIMIT': 'Free Audit Used',
+          'AI_BUSY': 'High Demand',
+          'TOKEN_EXPIRED': 'Token Expired',
+          'INVALID_TOKEN': 'Invalid Token',
+          'REPORTS_USED': 'Reports Used',
+          'SERVICE_BUSY': 'Service Busy',
+          'CONTENT_SHORT': 'Need More Content',
+          'NO_INPUT': 'Input Required',
+        };
+        const title = titleMap[error.code] || 'Something Went Wrong';
+        toast({ title, message: error.error, type: 'error' });
+        setPhase('input');
+        return;
       }
 
       const result = await res.json();
@@ -59,7 +73,7 @@ function RoastPageContent() {
       }
 
     } catch (err: any) {
-      toast({ title: 'Error', message: err.message, type: 'error' });
+      toast({ title: 'Something Went Wrong', message: 'Please try again or contact support.', type: 'error' });
       setPhase('input');
     }
   };

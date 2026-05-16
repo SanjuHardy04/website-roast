@@ -87,7 +87,7 @@ export async function generateRoastWithFallback(input: RoastInput): Promise<Roas
 
   return {
     data: null,
-    error: `All providers unavailable. Tried: ${tried.join(", ")}`,
+    error: "Our AI is currently at capacity. Please try again in a few minutes.",
     provider: null,
   };
 }

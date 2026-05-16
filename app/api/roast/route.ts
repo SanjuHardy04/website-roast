@@ -38,7 +38,8 @@ export async function POST(req: NextRequest) {
 
     if (globalCount !== null && globalCount > 30) {
       return NextResponse.json({
-        error: "All slots full today. We serve 30 reports/day to maintain quality. Try again tomorrow.",
+        error: "We've reached today's limit of 30 reports. Come back tomorrow.",
+        code: "DAILY_LIMIT",
         slots_remaining: 0
       }, { status: 503 });
     }
@@ -50,7 +51,8 @@ export async function POST(req: NextRequest) {
 
       if (count !== null && count > 1) {
         return NextResponse.json({
-          error: "Limit reached. Maximum 1 free audit per day. Try tomorrow or upgrade.",
+          error: "You've used your free audit for today. Come back tomorrow or upgrade for more.",
+          code: "FREE_LIMIT",
           slots_remaining: globalCount !== null ? 30 - globalCount : null
         }, { status: 429 });
       }
@@ -74,16 +76,16 @@ export async function POST(req: NextRequest) {
           .single();
 
         if (tokenError || !data) {
-          return NextResponse.json({ error: "Invalid token" }, { status: 403 });
+          return NextResponse.json({ error: "This token is invalid. Please check your link or purchase a new audit.", code: "INVALID_TOKEN" }, { status: 403 });
         }
         payment = data;
       } catch (dbErr) {
         console.error('Supabase token lookup failed:', dbErr);
-        return NextResponse.json({ error: "Service temporarily unavailable. Try again." }, { status: 503 });
+        return NextResponse.json({ error: "We're experiencing high demand. Please try again in a moment.", code: "SERVICE_BUSY" }, { status: 503 });
       }
 
       if (new Date(payment.token_expires_at) < new Date()) {
-        return NextResponse.json({ error: "Token expired" }, { status: 403 });
+        return NextResponse.json({ error: "Your audit token has expired. Tokens are valid for 7 days.", code: "TOKEN_EXPIRED" }, { status: 403 });
       }
       
       // Enforce 3 reports per payment token
@@ -101,7 +103,8 @@ export async function POST(req: NextRequest) {
 
       if (reportCount && reportCount >= 3) {
         return NextResponse.json({
-          error: "All 3 reports used. Purchase a new audit to continue.",
+          error: "All 3 reports used. Purchase a new audit to continue analyzing.",
+          code: "REPORTS_USED",
           reports_used: reportCount,
           reports_remaining: 0
         }, { status: 403 });
@@ -121,11 +124,11 @@ export async function POST(req: NextRequest) {
     } else if (page_text) {
       finalContent = page_text.substring(0, 8000); // Limit to 8k chars
     } else {
-      return NextResponse.json({ error: "Provide either page_url or page_text" }, { status: 400 });
+      return NextResponse.json({ error: "Please provide a URL or paste your page text.", code: "NO_INPUT" }, { status: 400 });
     }
 
     if (finalContent.length < 50) {
-      return NextResponse.json({ error: "Not enough content provided to analyze." }, { status: 400 });
+      return NextResponse.json({ error: "We need more content to analyze. Please provide a URL or at least 50 words.", code: "CONTENT_SHORT" }, { status: 400 });
     }
 
     const contentHash = generateHash(finalContent);
@@ -181,7 +184,10 @@ export async function POST(req: NextRequest) {
       if (globalCount !== null) {
         try { await getRedis().decr(globalKey); } catch {}
       }
-      return NextResponse.json({ error: aiError || "Analysis failed" }, { status: 500 });
+      return NextResponse.json({
+        error: "Our AI is currently at capacity. Please try again in a few minutes.",
+        code: "AI_BUSY"
+      }, { status: 500 });
     }
 
     const { data: report, error: insertError } = await supabaseAdmin
@@ -207,7 +213,7 @@ export async function POST(req: NextRequest) {
       if (globalCount !== null) {
         try { await getRedis().decr(globalKey); } catch {}
       }
-      return NextResponse.json({ error: "Failed to save report" }, { status: 500 });
+      return NextResponse.json({ error: "Something went wrong. Please try again.", code: "SAVE_FAILED" }, { status: 500 });
     }
 
     console.log("Report created:", report?.id);
@@ -226,6 +232,6 @@ export async function POST(req: NextRequest) {
     if (globalCount !== null) {
       try { await getRedis().decr(`global:${new Date().toISOString().split('T')[0]}`); } catch {}
     }
-    return NextResponse.json({ error: error.message || 'Server error' }, { status: 500 });
+    return NextResponse.json({ error: 'Something went wrong. Please try again.', code: 'UNKNOWN_ERROR' }, { status: 500 });
   }
 }
