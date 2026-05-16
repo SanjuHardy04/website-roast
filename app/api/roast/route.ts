@@ -86,12 +86,49 @@ export async function POST(req: NextRequest) {
 
     const contentHash = generateHash(finalContent);
 
-    const { data: parsedData, error: aiError, provider } = await generateRoastWithFallback({
-      pageText: finalContent,
-      pageUrl: page_url,
-    });
+    // Demo mode — skip AI call, return fake report
+    const isDemo = process.env.DEMO_MODE === 'true';
+    let parsedData: any;
+    let aiError: string | null = null;
+    let provider: string | undefined;
 
-    console.log(`AI Provider: ${provider || "none"}`, aiError ? `Error: ${aiError}` : "Success");
+    if (isDemo) {
+      console.log("DEMO MODE — returning fake report");
+      parsedData = {
+        overall_score: 3.5,
+        overall_summary: "This landing page has significant conversion issues. The headline is unclear, the CTA is weak, and there's no social proof visible above the fold.",
+        biggest_killer: "No clear value proposition — visitors can't tell what you do in 3 seconds.",
+        dimensions: [
+          { name: "Headline Clarity", score: 3, icon: "📰", reason: "Headline is vague and doesn't communicate value.", rewrite: "Try: 'Get Your Landing Page Roasted by AI in 60 Seconds'" },
+          { name: "CTA Strength", score: 2, icon: "🎯", reason: "CTA button blends into the page and lacks urgency.", rewrite: "Use contrasting color and action verb: 'Start Free Audit'" },
+          { name: "Social Proof", score: 1, icon: "⭐", reason: "No testimonials, logos, or trust signals visible.", rewrite: "Add 'Trusted by 200+ founders' with logos" },
+          { name: "Value Proposition", score: 3, icon: "💎", reason: "Benefits are buried below the fold.", rewrite: "Move key benefits to hero section" },
+          { name: "Visual Hierarchy", score: 4, icon: "👁️", reason: "Too many competing elements distract from the main action.", rewrite: "Reduce visual clutter, increase CTA size" },
+          { name: "Mobile Experience", score: 5, icon: "📱", reason: "Mobile layout is acceptable but text is small.", rewrite: "Increase base font to 16px minimum" },
+          { name: "Page Speed", score: 6, icon: "⚡", reason: "Load time is acceptable but could be faster.", rewrite: "Compress images and lazy load below-fold content" },
+          { name: "Trust Signals", score: 2, icon: "🔒", reason: "No security badges or guarantees visible.", rewrite: "Add SSL badge and money-back guarantee" },
+          { name: "Copy Persuasion", score: 3, icon: "✍️", reason: "Copy focuses on features, not benefits.", rewrite: "Rewrite using PAS framework: Problem-Agitate-Solve" },
+          { name: "Friction Points", score: 4, icon: "🚧", reason: "Form has too many fields.", rewrite: "Reduce form to email only for first step" }
+        ],
+        quick_wins: [
+          { rank: 1, fix: "Add a clear headline with your main benefit", impact: "high" },
+          { rank: 2, fix: "Add 3 customer testimonials with photos", impact: "high" },
+          { rank: 3, fix: "Make CTA button larger and use contrasting color", impact: "medium" },
+          { rank: 4, fix: "Add trust badges below the CTA", impact: "medium" },
+          { rank: 5, fix: "Reduce form fields to email only", impact: "low" }
+        ]
+      };
+    } else {
+      const aiResult = await generateRoastWithFallback({
+        pageText: finalContent,
+        pageUrl: page_url,
+      });
+      parsedData = aiResult.data;
+      aiError = aiResult.error;
+      provider = aiResult.provider;
+    }
+
+    console.log(`AI Provider: ${provider || "demo"}`, aiError ? `Error: ${aiError}` : "Success");
     console.log("Parsed Data:", parsedData ? `Score: ${parsedData.overall_score}` : "null");
 
     if (aiError || !parsedData) {
