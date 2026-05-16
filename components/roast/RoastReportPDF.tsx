@@ -236,12 +236,12 @@ export const RoastReportPDF = ({ report, url }: { report: RoastReport; url?: str
         </View>
       </Card>
 
-      {/* Dimensions — first 5 */}
+      {/* Dimensions — first 4 */}
       <View style={{ marginBottom: 4 }}>
         <Text style={{ fontSize: 16, fontWeight: 'bold', color: colors.text, textAlign: 'center', marginBottom: 3, fontFamily: 'Helvetica-Bold' }}>The 10 Dimensions</Text>
         <View style={{ height: 1, backgroundColor: 'rgba(16,185,129,0.3)', marginBottom: 6, marginHorizontal: 60 }} />
         <Text style={{ fontSize: 8, color: colors.textMuted, textAlign: 'center', marginBottom: 12 }}>Each dimension scored 1-10 based on conversion potential</Text>
-        {report.dimensions.slice(0, 5).map((dim) => (
+        {report.dimensions.slice(0, 4).map((dim) => (
           <DimensionCard key={dim.id} dim={dim} />
         ))}
       </View>
@@ -250,9 +250,9 @@ export const RoastReportPDF = ({ report, url }: { report: RoastReport; url?: str
     {/* Page 2: Remaining dimensions + Quick Wins */}
     <Page size="A4" style={{ backgroundColor: colors.bg, padding: 28, fontFamily: 'Helvetica' }}>
 
-      {/* Dimensions — last 5 */}
+      {/* Dimensions — last 6 */}
       <View style={{ marginBottom: 4 }}>
-        {report.dimensions.slice(5).map((dim) => (
+        {report.dimensions.slice(4).map((dim) => (
           <DimensionCard key={dim.id} dim={dim} />
         ))}
       </View>
