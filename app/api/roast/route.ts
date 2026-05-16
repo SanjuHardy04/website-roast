@@ -215,7 +215,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       report_id: report.id,
       result: parsedData,
-      slots_remaining: 30 - globalCount,
+      slots_remaining: globalCount !== null ? 30 - globalCount : null,
       reports_used: is_free ? 1 : (reportCount ? reportCount + 1 : 1),
       reports_remaining: is_free ? 0 : Math.max(0, 3 - (reportCount ? reportCount + 1 : 1))
     });
