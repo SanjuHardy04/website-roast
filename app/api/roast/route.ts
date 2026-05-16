@@ -8,20 +8,35 @@ import { getRedis } from '@/lib/redis';
 // Set max duration for Vercel
 export const maxDuration = 60;
 
+// Helper: safe Redis incr with fallback
+async function safeRedisIncr(key: string, ttl?: number): Promise<number | null> {
+  try {
+    const redis = getRedis();
+    const count = await redis.incr(key);
+    if (count === 1 && ttl) {
+      await redis.expire(key, ttl);
+    }
+    return count;
+  } catch (err) {
+    console.error('Redis error (non-blocking):', err);
+    return null; // null = Redis down, allow request
+  }
+}
+
 export async function POST(req: NextRequest) {
+  let globalCount: number | null = null;
+
   try {
     const { analysis_token, page_url, page_text, is_free = false } = await req.json();
 
     const ip = req.headers.get('x-forwarded-for') || '127.0.0.1';
+    const today = new Date().toISOString().split('T')[0];
 
     // === GLOBAL DAILY LIMIT (30 reports/day) ===
-    const today = new Date().toISOString().split('T')[0];
     const globalKey = `global:${today}`;
-    const globalCount = await getRedis().incr(globalKey);
-    if (globalCount === 1) {
-      await getRedis().expire(globalKey, 86400); // 24 hours
-    }
-    if (globalCount > 30) {
+    globalCount = await safeRedisIncr(globalKey, 86400);
+
+    if (globalCount !== null && globalCount > 30) {
       return NextResponse.json({
         error: "All slots full today. We serve 30 reports/day to maintain quality. Try again tomorrow.",
         slots_remaining: 0
@@ -31,14 +46,12 @@ export async function POST(req: NextRequest) {
     // === FREE USER RATE LIMITING (1 report/IP/day) ===
     if (is_free) {
       const rlKey = `rl:${ip}:${today}`;
-      const count = await getRedis().incr(rlKey);
-      if (count === 1) {
-        await getRedis().expire(rlKey, 86400); // 24 hours
-      }
-      if (count > 1) {
+      const count = await safeRedisIncr(rlKey, 86400);
+
+      if (count !== null && count > 1) {
         return NextResponse.json({
           error: "Limit reached. Maximum 1 free audit per day. Try tomorrow or upgrade.",
-          slots_remaining: 30 - globalCount
+          slots_remaining: globalCount !== null ? 30 - globalCount : null
         }, { status: 429 });
       }
     }
@@ -52,14 +65,21 @@ export async function POST(req: NextRequest) {
       }
 
       // Verify token
-      const { data: payment, error: tokenError } = await supabaseAdmin
-        .from('payments')
-        .select('id, status, token_expires_at')
-        .eq('analysis_token', analysis_token)
-        .single();
+      let payment: any = null;
+      try {
+        const { data, error: tokenError } = await supabaseAdmin
+          .from('payments')
+          .select('id, status, token_expires_at')
+          .eq('analysis_token', analysis_token)
+          .single();
 
-      if (tokenError || !payment) {
-        return NextResponse.json({ error: "Invalid token" }, { status: 403 });
+        if (tokenError || !data) {
+          return NextResponse.json({ error: "Invalid token" }, { status: 403 });
+        }
+        payment = data;
+      } catch (dbErr) {
+        console.error('Supabase token lookup failed:', dbErr);
+        return NextResponse.json({ error: "Service temporarily unavailable. Try again." }, { status: 503 });
       }
 
       if (new Date(payment.token_expires_at) < new Date()) {
@@ -67,11 +87,17 @@ export async function POST(req: NextRequest) {
       }
       
       // Enforce 3 reports per payment token
-      const { data: existingReports, count } = await supabaseAdmin
-        .from('reports')
-        .select('id', { count: 'exact' })
-        .eq('payment_id', payment.id);
-      reportCount = count || 0;
+      try {
+        const { count } = await supabaseAdmin
+          .from('reports')
+          .select('id', { count: 'exact' })
+          .eq('payment_id', payment.id);
+        reportCount = count || 0;
+      } catch (dbErr) {
+        console.error('Supabase report count failed:', dbErr);
+        // Allow request if we can't count (fail open)
+        reportCount = 0;
+      }
 
       if (reportCount && reportCount >= 3) {
         return NextResponse.json({
@@ -151,6 +177,10 @@ export async function POST(req: NextRequest) {
 
     if (aiError || !parsedData) {
       console.error("AI Error:", aiError);
+      // Rollback global count on AI failure
+      if (globalCount !== null) {
+        try { await getRedis().decr(globalKey); } catch {}
+      }
       return NextResponse.json({ error: aiError || "Analysis failed" }, { status: 500 });
     }
 
@@ -173,6 +203,10 @@ export async function POST(req: NextRequest) {
 
     if (insertError) {
       console.error("Supabase insert error:", insertError);
+      // Rollback global count on DB failure
+      if (globalCount !== null) {
+        try { await getRedis().decr(globalKey); } catch {}
+      }
       return NextResponse.json({ error: "Failed to save report" }, { status: 500 });
     }
 
@@ -188,6 +222,10 @@ export async function POST(req: NextRequest) {
 
   } catch (error: any) {
     console.error('Roast API Error:', error);
+    // Rollback global count on unexpected error
+    if (globalCount !== null) {
+      try { await getRedis().decr(`global:${new Date().toISOString().split('T')[0]}`); } catch {}
+    }
     return NextResponse.json({ error: error.message || 'Server error' }, { status: 500 });
   }
 }
