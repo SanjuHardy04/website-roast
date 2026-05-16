@@ -80,19 +80,19 @@ const ProgressBar = ({ score }: { score: number }) => {
   );
 };
 
-// Dimension Card — full width, compact
+// Dimension Card — 2-column grid layout
 const DimensionCard = ({ dim }: { dim: DimensionScore }) => {
   const color = getScoreColor(dim.score);
 
   return (
     <View style={{
-      width: '100%',
+      width: '48%',
       padding: 10,
       borderRadius: 8,
       backgroundColor: 'rgba(0,0,0,0.3)',
       borderWidth: 1,
       borderColor: `${color}30`,
-      marginBottom: 6,
+      marginBottom: 8,
     }}>
       {/* Header row */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 }}>
@@ -236,25 +236,29 @@ export const RoastReportPDF = ({ report, url }: { report: RoastReport; url?: str
         </View>
       </Card>
 
-      {/* Dimensions — first 4 */}
+      {/* Dimensions — first 5 in 2-column grid */}
       <View style={{ marginBottom: 4 }}>
         <Text style={{ fontSize: 16, fontWeight: 'bold', color: colors.text, textAlign: 'center', marginBottom: 3, fontFamily: 'Helvetica-Bold' }}>The 10 Dimensions</Text>
         <View style={{ height: 1, backgroundColor: 'rgba(16,185,129,0.3)', marginBottom: 6, marginHorizontal: 60 }} />
         <Text style={{ fontSize: 8, color: colors.textMuted, textAlign: 'center', marginBottom: 12 }}>Each dimension scored 1-10 based on conversion potential</Text>
-        {report.dimensions.slice(0, 4).map((dim) => (
-          <DimensionCard key={dim.id} dim={dim} />
-        ))}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+          {report.dimensions.slice(0, 5).map((dim) => (
+            <DimensionCard key={dim.id} dim={dim} />
+          ))}
+        </View>
       </View>
     </Page>
 
     {/* Page 2: Remaining dimensions + Quick Wins */}
     <Page size="A4" style={{ backgroundColor: colors.bg, padding: 28, fontFamily: 'Helvetica' }}>
 
-      {/* Dimensions — last 6 */}
+      {/* Dimensions — last 5 in 2-column grid */}
       <View style={{ marginBottom: 4 }}>
-        {report.dimensions.slice(4).map((dim) => (
-          <DimensionCard key={dim.id} dim={dim} />
-        ))}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+          {report.dimensions.slice(5).map((dim) => (
+            <DimensionCard key={dim.id} dim={dim} />
+          ))}
+        </View>
       </View>
 
       {/* Quick Wins */}
