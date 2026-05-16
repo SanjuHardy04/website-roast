@@ -48,6 +48,10 @@ function isRateLimitError(error: string): boolean {
   return error.includes("429") || error.includes("rate_limit") || error.includes("Rate limit");
 }
 
+function isAuthError(error: string): boolean {
+  return error.includes("401") || error.includes("403") || error.includes("Invalid Authentication") || error.includes("Unauthorized");
+}
+
 export async function generateRoastWithFallback(input: RoastInput): Promise<RoastResult> {
   const now = Date.now();
   const tried: string[] = [];
@@ -65,6 +69,16 @@ export async function generateRoastWithFallback(input: RoastInput): Promise<Roas
       const retryMs = parseRetryTime(result.error);
       disabledUntil[name] = Date.now() + retryMs;
       tried.push(`${name} (rate limited)`);
+      continue;
+    }
+
+    if (result.error && isAuthError(result.error)) {
+      tried.push(`${name} (auth error)`);
+      continue;
+    }
+
+    if (result.error) {
+      tried.push(`${name} (error: ${result.error.slice(0, 50)})`);
       continue;
     }
 
