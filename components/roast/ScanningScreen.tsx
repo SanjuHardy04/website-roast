@@ -4,18 +4,18 @@ import { useState, useEffect } from 'react';
 
 const MESSAGES = [
   "Fetching page structure...",
-  "Analyzing headline clarity...",
-  "Checking value proposition...",
+  "Analyzing headlines...",
+  "Checking value prop...",
   "Measuring CTA strength...",
-  "Scanning for trust signals...",
+  "Scanning trust signals...",
   "Evaluating social proof...",
-  "Testing objection handling...",
+  "Testing objections...",
   "Checking readability...",
-  "Detecting urgency signals...",
-  "Measuring next-step friction...",
-  "Calculating overall conversion score...",
-  "Generating rewrite suggestions...",
-  "Finalizing your report..."
+  "Detecting urgency...",
+  "Measuring friction...",
+  "Calculating score...",
+  "Generating rewrites...",
+  "Finalizing report..."
 ];
 
 export function ScanningScreen({ streamText }: { streamText: string }) {
@@ -47,23 +47,23 @@ export function ScanningScreen({ streamText }: { streamText: string }) {
       
       {/* Ambient glow removed for structural feel */}
 
-      <div className="relative z-20 flex flex-col items-center max-w-lg w-full px-6">
-        <div className="w-10 h-10 sm:w-12 sm:h-12 border-2 border-[rgba(255,255,255,0.1)] border-t-white rounded-none animate-spin mb-6 sm:mb-8"></div>
+      <div className="relative z-20 flex flex-col items-center max-w-lg w-full px-4 sm:px-6">
+        <div className="w-8 h-8 sm:w-12 sm:h-12 border-2 border-[rgba(255,255,255,0.1)] border-t-white rounded-none animate-spin mb-4 sm:mb-8"></div>
 
-        <h2 className="text-sm sm:text-xl font-bold uppercase tracking-widest text-white mb-2 text-center min-h-[2.5rem] sm:min-h-[2rem] flex items-center justify-center px-2">
+        <h2 className="text-xs sm:text-xl font-bold uppercase tracking-wider sm:tracking-widest text-white mb-1 sm:mb-2 text-center min-h-[1.5rem] sm:min-h-[2rem] flex items-center justify-center px-2">
           {MESSAGES[msgIndex]}
         </h2>
 
-        <div className="flex items-center gap-2 sm:gap-4 text-[9px] sm:text-[10px] uppercase tracking-widest text-zinc-500 mb-8 sm:mb-12">
-          <span>{formatTime(elapsed)} elapsed</span>
-          <span className="w-[1px] h-3 bg-zinc-600"></span>
-          <span className="animate-blink text-emerald-500">[ SYSTEM_PROCESSING ]</span>
+        <div className="flex items-center gap-2 sm:gap-4 text-[8px] sm:text-[10px] uppercase tracking-wider sm:tracking-widest text-zinc-500 mb-6 sm:mb-12">
+          <span>{formatTime(elapsed)}</span>
+          <span className="w-[1px] h-2 sm:h-3 bg-zinc-600"></span>
+          <span className="animate-blink text-emerald-500">PROCESSING</span>
         </div>
 
         {/* Live streaming JSON preview (blurred/faded) */}
-        <div className="w-full h-24 sm:h-32 bg-transparent border border-[rgba(255,255,255,0.15)] rounded-none p-3 sm:p-4 overflow-hidden relative">
+        <div className="w-full h-20 sm:h-32 bg-transparent border border-[rgba(255,255,255,0.15)] rounded-none p-2 sm:p-4 overflow-hidden relative">
           <div className="absolute inset-x-0 bottom-0 top-1/2 bg-gradient-to-t from-[#0A0A0A] to-transparent z-10"></div>
-          <pre className="text-[8px] sm:text-[10px] font-mono text-zinc-600 whitespace-pre-wrap opacity-50 uppercase tracking-widest">
+          <pre className="text-[7px] sm:text-[10px] font-mono text-zinc-600 whitespace-pre-wrap opacity-50 uppercase tracking-wider sm:tracking-widest">
             {streamText || "{\n  \"SYSTEM\": \"INITIALIZING_ENGINE\"\n..."}
           </pre>
         </div>
