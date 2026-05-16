@@ -14,19 +14,37 @@ export async function POST(req: NextRequest) {
 
     const ip = req.headers.get('x-forwarded-for') || '127.0.0.1';
 
-    // Rate Limiting - disabled for testing
-    // if (is_free) {
-    //   const rlKey = `rl_${ip}`;
-    //   const count = await getRedis().incr(rlKey);
-    //   if (count === 1) {
-    //     await getRedis().expire(rlKey, 86400); // 24 hours
-    //   }
-    //   if (count > 3) {
-    //     return NextResponse.json({ error: "Limit reached. Maximum 3 free roasts per day." }, { status: 429 });
-    //   }
-    // }
+    // === GLOBAL DAILY LIMIT (30 reports/day) ===
+    const today = new Date().toISOString().split('T')[0];
+    const globalKey = `global:${today}`;
+    const globalCount = await getRedis().incr(globalKey);
+    if (globalCount === 1) {
+      await getRedis().expire(globalKey, 86400); // 24 hours
+    }
+    if (globalCount > 30) {
+      return NextResponse.json({
+        error: "All slots full today. We serve 30 reports/day to maintain quality. Try again tomorrow.",
+        slots_remaining: 0
+      }, { status: 503 });
+    }
+
+    // === FREE USER RATE LIMITING (1 report/IP/day) ===
+    if (is_free) {
+      const rlKey = `rl:${ip}:${today}`;
+      const count = await getRedis().incr(rlKey);
+      if (count === 1) {
+        await getRedis().expire(rlKey, 86400); // 24 hours
+      }
+      if (count > 1) {
+        return NextResponse.json({
+          error: "Limit reached. Maximum 1 free audit per day. Try tomorrow or upgrade.",
+          slots_remaining: 30 - globalCount
+        }, { status: 429 });
+      }
+    }
 
     let paymentId = null;
+    let reportCount = 0;
 
     if (!is_free) {
       if (!analysis_token) {
@@ -48,19 +66,19 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Token expired" }, { status: 403 });
       }
       
-      // We could also check if token was already used by querying reports, but 
-      // allowing revisiting/re-running with a valid un-expired token might be okay for 7 days.
-      // Let's enforce 1 report per payment to be safe.
-      const { data: existingReport } = await supabaseAdmin
+      // Enforce 3 reports per payment token
+      const { data: existingReports, count } = await supabaseAdmin
         .from('reports')
-        .select('id')
-        .eq('payment_id', payment.id)
-        .single();
-        
-      if (existingReport) {
-         // Returning existing report ID maybe? Or error.
-         // Or error "Already used"
-         return NextResponse.json({ error: "Token already used. Refresh to view your report." }, { status: 403 });
+        .select('id', { count: 'exact' })
+        .eq('payment_id', payment.id);
+      reportCount = count || 0;
+
+      if (reportCount && reportCount >= 3) {
+        return NextResponse.json({
+          error: "All 3 reports used. Purchase a new audit to continue.",
+          reports_used: reportCount,
+          reports_remaining: 0
+        }, { status: 403 });
       }
 
       paymentId = payment.id;
@@ -162,7 +180,10 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       report_id: report.id,
-      result: parsedData
+      result: parsedData,
+      slots_remaining: 30 - globalCount,
+      reports_used: is_free ? 1 : (reportCount ? reportCount + 1 : 1),
+      reports_remaining: is_free ? 0 : Math.max(0, 3 - (reportCount ? reportCount + 1 : 1))
     });
 
   } catch (error: any) {
