@@ -137,8 +137,8 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.6 }}
         >
-          Find out exactly why in 60 seconds.
-          <span className="text-white font-medium"> A brutal, 10-point AI conversion audit.</span>
+          Your competitors already know their leaks. You're guessing.
+          <span className="text-white font-medium"> Fix that in 60 seconds.</span>
         </motion.p>
 
         {/* CTA Button */}
