@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
 
 interface DailyRoast {
   date: string;
@@ -29,7 +29,7 @@ function getToken(): string | null {
 
 export function RoastVolumePanel() {
   const [data, setData] = useState<RoastData | null>(null);
-  const [tab, setTab] = useState<'volume' | 'scores'>('volume');
+  const [tab, setTab] = useState<'volume' | 'scores' | 'trend'>('volume');
 
   useEffect(() => {
     const token = getToken();
@@ -82,6 +82,14 @@ export function RoastVolumePanel() {
           >
             Scores
           </button>
+          <button
+            onClick={() => setTab('trend')}
+            className={`px-3 py-1 text-[10px] uppercase tracking-wider rounded-lg transition-colors ${
+              tab === 'trend' ? 'bg-amber-500/20 text-amber-400' : 'text-zinc-500 hover:text-white'
+            }`}
+          >
+            Trend
+          </button>
         </div>
       </div>
 
@@ -119,7 +127,7 @@ export function RoastVolumePanel() {
             </BarChart>
           </ResponsiveContainer>
         </div>
-      ) : (
+      ) : tab === 'scores' ? (
         <div className="h-48">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={distData} layout="vertical">
@@ -134,6 +142,20 @@ export function RoastVolumePanel() {
                 ))}
               </Bar>
             </BarChart>
+          </ResponsiveContainer>
+        </div>
+      ) : (
+        <div className="h-48">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={data.daily.filter(d => d.avg_score > 0)}>
+              <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#71717a' }} tickFormatter={(v) => v.slice(5)} />
+              <YAxis domain={[0, 10]} tick={{ fontSize: 10, fill: '#71717a' }} />
+              <Tooltip
+                contentStyle={{ background: '#18181b', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }}
+                labelStyle={{ color: '#a1a1aa' }}
+              />
+              <Line type="monotone" dataKey="avg_score" stroke="#10b981" strokeWidth={2} dot={false} />
+            </LineChart>
           </ResponsiveContainer>
         </div>
       )}

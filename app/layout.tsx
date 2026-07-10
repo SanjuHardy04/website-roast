@@ -22,6 +22,19 @@ const bebasNeue = Bebas_Neue({
 export const metadata: Metadata = {
   title: 'RoastMyPage | Find what\'s killing your conversions in 60 seconds',
   description: 'AI-powered website conversion audit toolkit. Get a 10-point analysis of your landing page instantly.',
+  metadataBase: new URL('https://roastmypage.com'),
+  openGraph: {
+    type: 'website',
+    siteName: 'RoastMyPage',
+    title: 'RoastMyPage | Find what\'s killing your conversions in 60 seconds',
+    description: 'AI-powered website conversion audit toolkit. Get a 10-point analysis of your landing page instantly.',
+    images: [{ url: '/og-default.png', width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'RoastMyPage | Find what\'s killing your conversions in 60 seconds',
+    description: 'AI-powered website conversion audit toolkit. Get a 10-point analysis of your landing page instantly.',
+  },
 };
 
 export default function RootLayout({

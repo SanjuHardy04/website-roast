@@ -1,18 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
-import { getRedis } from '@/lib/redis';
+import { safeRedisIncr } from '@/lib/redis';
 import { getClientIp } from '@/lib/server-utils';
 
 async function rateLimit(ip: string): Promise<boolean> {
-  try {
-    const key = `rl:report:${ip}:${Math.floor(Date.now() / 60000)}`;
-    const redis = getRedis();
-    const count = await redis.incr(key);
-    if (count === 1) await redis.expire(key, 60);
-    return count <= 100;
-  } catch {
-    return true;
-  }
+  const key = `rl:report:${ip}:${Math.floor(Date.now() / 60000)}`;
+  const count = await safeRedisIncr(key, 60);
+  return count <= 100;
 }
 
 export async function GET(

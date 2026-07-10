@@ -11,8 +11,8 @@ const DIMENSION_NAMES = [
 
 export async function GET(req: NextRequest) {
   try {
-    const token = req.headers.get('authorization')?.replace('Bearer ', '');
-    if (token !== process.env.DASHBOARD_TOKEN) {
+    const token = req.headers.get('authorization')?.replace('Bearer ', '').trim();
+    if (token !== (process.env.DASHBOARD_TOKEN || '').trim()) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

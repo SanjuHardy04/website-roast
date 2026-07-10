@@ -5,6 +5,7 @@ import { fetchAndExtractText } from '@/lib/url-fetcher';
 import { generateHash } from '@/lib/utils';
 import { getRedis, safeRedisIncr } from '@/lib/redis';
 import { getClientIp } from '@/lib/server-utils';
+import { sendReportEmail } from '@/lib/email';
 
 // Set max duration for Vercel
 export const maxDuration = 60;
@@ -13,7 +14,7 @@ export async function POST(req: NextRequest) {
   let globalCount = 0;
 
   try {
-    const { analysis_token, page_url, page_text, is_free = false, honeypot: h, page_load_time } = await req.json();
+    const { analysis_token, page_url, page_text, is_free = false, honeypot: h, page_load_time, email } = await req.json();
 
     // === BOT DETECTION: Honeypot ===
     if (h) {
@@ -211,7 +212,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Something went wrong. Please try again.", code: "SAVE_FAILED" }, { status: 500 });
     }
 
-    console.log("Report created:", report?.id);
+    // Send email report if email was provided (fire-and-forget, don't block response)
+    if (email && typeof email === 'string' && email.includes('@')) {
+      sendReportEmail({
+        email,
+        reportId: report.id,
+        pageUrl: page_url,
+        score: parsedData.overall_score,
+        summary: parsedData.overall_summary,
+        biggestKiller: parsedData.biggest_killer,
+      }).catch((err) => console.error('Email send failed:', err));
+    }
 
     return NextResponse.json({
       report_id: report.id,

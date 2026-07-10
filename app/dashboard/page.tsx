@@ -1,9 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Head from 'next/head';
 import { motion, AnimatePresence } from 'motion/react';
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout';
 import { StatsBar } from '@/components/dashboard/StatsBar';
+import { FunnelPanel } from '@/components/dashboard/FunnelPanel';
 import { RevenuePanel } from '@/components/dashboard/RevenuePanel';
 import { RoastVolumePanel } from '@/components/dashboard/RoastVolumePanel';
 import { DimensionInsights } from '@/components/dashboard/DimensionInsights';
@@ -75,6 +77,9 @@ export default function DashboardPage() {
   if (!token) {
     return (
       <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center p-4">
+        <Head>
+          <meta name="robots" content="noindex, nofollow" />
+        </Head>
         <motion.div
           className="glass-card rounded-2xl p-8 w-full max-w-sm"
           initial={{ opacity: 0, scale: 0.95 }}
@@ -137,6 +142,7 @@ export default function DashboardPage() {
           <StatsBar />
         </div>
       }
+      funnelPanel={<FunnelPanel />}
       revenuePanel={<RevenuePanel />}
       roastVolumePanel={<RoastVolumePanel />}
       dimensionInsights={<DimensionInsights />}

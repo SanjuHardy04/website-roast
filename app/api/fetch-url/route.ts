@@ -1,11 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchAndExtractText } from '@/lib/url-fetcher';
+import { safeRedisIncr } from '@/lib/redis';
+import { getClientIp } from '@/lib/server-utils';
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const key = `rl:fetch:${ip}:${Math.floor(Date.now() / 60000)}`;
+    const count = await safeRedisIncr(key, 60);
+    if (count > 30) {
+      return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+    }
+
     const { url } = await req.json();
 
-    if (!url) {
+    if (!url || typeof url !== 'string') {
       return NextResponse.json({ error: 'URL is required' }, { status: 400 });
     }
 
@@ -17,7 +26,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(result);
   } catch (error: any) {
-    console.error('Fetch URL Error:', error);
-    return NextResponse.json({ error: error.message || 'Server error' }, { status: 500 });
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }

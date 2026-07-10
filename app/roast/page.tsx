@@ -23,12 +23,12 @@ function RoastPageContent() {
     }
   }, [urlParam]);
 
-  const handleProceedToPayment = (data: { url: string; text: string; honeypot?: string }) => {
+  const handleProceedToPayment = (data: { url: string; text: string; honeypot?: string; email?: string }) => {
     setInputData({ url: data.url, text: data.text });
     handleStartAnalysis(data);
   };
 
-  const handleStartAnalysis = async (data: { url: string; text: string; honeypot?: string }) => {
+  const handleStartAnalysis = async (data: { url: string; text: string; honeypot?: string; email?: string }) => {
     setPhase('analysis');
     
     try {
@@ -41,6 +41,7 @@ function RoastPageContent() {
           page_text: data.text,
           honeypot: data.honeypot || '',
           page_load_time: pageLoadTime.current,
+          email: data.email,
         })
       });
 

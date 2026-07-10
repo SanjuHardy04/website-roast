@@ -1,0 +1,14 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="630" fill="#0A0A0A"/>
+  <rect x="0" y="0" width="1200" height="630" fill="url(#glow)" opacity="0.3"/>
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#0A0A0A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <text x="80" y="320" font-family="system-ui, sans-serif" font-size="80" font-weight="900" fill="white">RoastMyPage</text>
+  <text x="80" y="400" font-family="system-ui, sans-serif" font-size="36" font-weight="400" fill="#A1A1AA">AI-Powered Conversion Audit</text>
+  <text x="80" y="460" font-family="system-ui, sans-serif" font-size="28" font-weight="400" fill="#52525B">Find what's killing your conversions in 60 seconds</text>
+  <rect x="80" y="520" width="200" height="8" rx="4" fill="#10B981"/>
+</svg>

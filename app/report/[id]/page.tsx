@@ -7,7 +7,7 @@ import { supabaseAdmin } from '@/lib/supabase';
 async function getReport(id: string) {
   const { data: report, error } = await supabaseAdmin
     .from('reports')
-    .select('*')
+    .select('overall_score, overall_summary, biggest_killer, quick_wins, dimensions, page_url, is_sample, created_at')
     .eq('id', id)
     .single();
     
@@ -15,20 +15,37 @@ async function getReport(id: string) {
   return report;
 }
 
-// Generate minimal metadata
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const report = await getReport(id);
-  if (!report) return { title: 'Report Not Found' };
-  
+  if (!report) {
+    return {
+      title: 'Report Not Found | RoastMyPage',
+      description: 'This audit report does not exist or has been removed.',
+      robots: { index: false },
+    };
+  }
+
+  const score = report.overall_score ?? 0;
+  const summary = (report.overall_summary || '').substring(0, 160);
+  const ogImageUrl = `/api/og?id=${id}`;
+
   return {
-    title: `Audit Score: ${report.overall_score}/10 | RoastMyPage`,
-    description: report.overall_summary,
+    title: `Score: ${score}/10 — ${summary.substring(0, 50)}... | RoastMyPage`,
+    description: summary,
     openGraph: {
-      title: `My page scored ${report.overall_score}/10 on its conversion audit.`,
-      description: report.overall_summary,
-      images: ['/og-image.png'],
-    }
+      title: `My page scored ${score}/10 on its conversion audit`,
+      description: summary,
+      type: 'article',
+      publishedTime: report.created_at,
+      images: [{ url: ogImageUrl, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `My page scored ${score}/10`,
+      description: summary,
+      images: [ogImageUrl],
+    },
   };
 }
 

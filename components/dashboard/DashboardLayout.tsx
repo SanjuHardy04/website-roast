@@ -2,6 +2,7 @@
 
 interface DashboardLayoutProps {
   statsBar: React.ReactNode;
+  funnelPanel: React.ReactNode;
   revenuePanel: React.ReactNode;
   roastVolumePanel: React.ReactNode;
   dimensionInsights: React.ReactNode;
@@ -12,6 +13,7 @@ interface DashboardLayoutProps {
 
 export function DashboardLayout({
   statsBar,
+  funnelPanel,
   revenuePanel,
   roastVolumePanel,
   dimensionInsights,
@@ -37,7 +39,8 @@ export function DashboardLayout({
             {roastVolumePanel}
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-6 lg:grid-cols-3">
+            {funnelPanel}
             {dimensionInsights}
             {userPanel}
           </div>
