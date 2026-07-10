@@ -3,6 +3,7 @@ import { Inter, Bebas_Neue } from 'next/font/google';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import Script from 'next/script';
+import { Analytics } from '@vercel/analytics/next';
 import '@/styles/globals.css';
 
 const inter = Inter({
@@ -37,6 +38,7 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
+        <Analytics />
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
       </body>
     </html>
