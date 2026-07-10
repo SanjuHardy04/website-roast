@@ -59,6 +59,12 @@ function RoastPageContent() {
           'NO_INPUT': 'Input Required',
         };
         const title = titleMap[error.code] || 'Something Went Wrong';
+        
+        if (error.code === 'FREE_LIMIT') {
+          setPhase('payment');
+          return;
+        }
+        
         toast({ title, message: error.error, type: 'error' });
         setPhase('input');
         return;
@@ -66,10 +72,7 @@ function RoastPageContent() {
 
       const result = await res.json();
       
-      console.log("API Response:", result);
-      
       if (result.report_id) {
-        console.log("Redirecting to:", `/report/${result.report_id}`);
         router.push(`/report/${result.report_id}`);
       } else {
         throw new Error("No report generated");
@@ -81,10 +84,52 @@ function RoastPageContent() {
     }
   };
 
+  const handlePaymentSuccess = (token: string) => {
+    // Continue with paid analysis
+    setPhase('analysis');
+    const doPaidRoast = async () => {
+      try {
+        const res = await fetch('/api/roast', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            is_free: false,
+            analysis_token: token,
+            page_url: inputData.url,
+            page_text: inputData.text,
+            honeypot: '',
+            page_load_time: pageLoadTime.current,
+            email: '',
+          })
+        });
+
+        if (!res.ok) {
+          const error = await res.json();
+          toast({ title: 'Error', message: error.error, type: 'error' });
+          setPhase('payment');
+          return;
+        }
+
+        const result = await res.json();
+        if (result.report_id) {
+          router.push(`/report/${result.report_id}`);
+        }
+      } catch {
+        toast({ title: 'Something Went Wrong', message: 'Please try again.', type: 'error' });
+        setPhase('payment');
+      }
+    };
+    doPaidRoast();
+  };
+
   return (
     <>
       {phase === 'input' && (
         <InputPanel initialUrl={inputData.url} onProceed={handleProceedToPayment} />
+      )}
+      
+      {phase === 'payment' && (
+        <PaymentButton inputData={inputData} onPaymentSuccess={handlePaymentSuccess} />
       )}
       
       {phase === 'analysis' && (
