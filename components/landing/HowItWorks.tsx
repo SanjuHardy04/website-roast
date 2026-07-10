@@ -1,8 +1,10 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
+import { getCurrency, formatPriceLabel } from '@/lib/currency';
 
-const steps = [
+const steps = (currency: 'INR' | 'USD') => [
   {
     step: 1,
     icon: (
@@ -22,7 +24,7 @@ const steps = [
         <path d="M12 6v12M6 12h12" />
       </svg>
     ),
-    title: 'Pay once ($5)',
+    title: `Pay once (${formatPriceLabel(currency)})`,
     description: 'No subscriptions. One-time secure payment. Get results instantly.',
   },
   {
@@ -38,6 +40,14 @@ const steps = [
 ];
 
 export function HowItWorks() {
+  const [currency, setCurrency] = useState<'INR' | 'USD'>('USD');
+
+  useEffect(() => {
+    setCurrency(getCurrency());
+  }, []);
+
+  const items = steps(currency);
+
   return (
     <section id="how-it-works" className="py-16 sm:py-20 relative overflow-hidden bg-[#0A0A0A]">
       {/* Background Glow - Simplified */}
@@ -62,7 +72,7 @@ export function HowItWorks() {
         </motion.div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 max-w-5xl mx-auto">
-          {steps.map((item, i) => (
+          {items.map((item, i) => (
             <motion.div
               key={item.step}
               className="glass-card rounded-xl sm:rounded-2xl p-4 sm:p-6 relative"

@@ -2,8 +2,9 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'motion/react';
+import { getCurrency, formatPriceLabel } from '@/lib/currency';
 
-const testimonials = [
+const testimonials = (currency: 'INR' | 'USD') => [
   {
     quote: "The roast hurt my feelings, but my signups increased by 40% after applying fixes to my hero section.",
     name: "Alex M.",
@@ -15,7 +16,7 @@ const testimonials = [
     role: "Creator"
   },
   {
-    quote: "Best $5 I've spent on my agency. Fixed 6 major issues within an hour.",
+    quote: `Best ${formatPriceLabel(currency)} I've spent on my agency. Fixed 6 major issues within an hour.`,
     name: "David R.",
     role: "Agency Owner"
   }
@@ -32,6 +33,13 @@ const barData = [
 export function SocialProof() {
   const [selectedBar, setSelectedBar] = useState<number | null>(null);
   const [isMobile, setIsMobile] = useState(false);
+  const [currency, setCurrency] = useState<'INR' | 'USD'>('USD');
+
+  useEffect(() => {
+    setCurrency(getCurrency());
+  }, []);
+
+  const items = testimonials(currency);
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: '-50px' });
 
@@ -70,7 +78,7 @@ export function SocialProof() {
 
         {/* Testimonials */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-w-5xl mx-auto mb-10 sm:mb-14">
-          {testimonials.map((testimonial, i) => (
+          {items.map((testimonial, i) => (
             <motion.div
               key={i}
               className="glass-card rounded-xl p-4 sm:p-5 cursor-pointer"

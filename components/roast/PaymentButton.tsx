@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { LoadingDots } from '@/components/ui/LoadingDots';
 import { toast } from '@/components/ui/Toast';
 import { generateHash } from '@/lib/utils';
+import { getCurrency, formatPriceLabel } from '@/lib/currency';
 import { Lock, RefreshCw } from 'lucide-react';
 
 interface PaymentButtonProps {
@@ -19,15 +20,8 @@ export function PaymentButton({ inputData, onPaymentSuccess }: PaymentButtonProp
   const [currencyDetected, setCurrencyDetected] = useState(false);
 
   useEffect(() => {
-    try {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (tz === 'Asia/Calcutta' || tz === 'Asia/Kolkata') {
-        setCurrency('INR');
-      }
-      setCurrencyDetected(true);
-    } catch (e) {
-      setCurrencyDetected(true);
-    }
+    setCurrency(getCurrency());
+    setCurrencyDetected(true);
   }, []);
 
   const handlePayment = async () => {
