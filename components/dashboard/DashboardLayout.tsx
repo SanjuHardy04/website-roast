@@ -9,6 +9,7 @@ interface DashboardLayoutProps {
   userPanel: React.ReactNode;
   aiHealthPanel: React.ReactNode;
   activityFeed: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 export function DashboardLayout({
@@ -20,6 +21,7 @@ export function DashboardLayout({
   userPanel,
   aiHealthPanel,
   activityFeed,
+  children,
 }: DashboardLayoutProps) {
   return (
     <div className="min-h-screen bg-[#0A0A0A] p-4 sm:p-6 lg:p-8">
@@ -51,6 +53,7 @@ export function DashboardLayout({
           </div>
         </div>
       </div>
+      {children}
     </div>
   );
 }

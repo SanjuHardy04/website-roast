@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { ReportView } from '@/components/roast/ReportView';
 import { ReportActions } from '@/components/roast/ReportActions';
 import { supabaseAdmin } from '@/lib/supabase';
+import { tellAethos } from '@/lib/aethos-connect';
 
 async function getReport(id: string) {
   const { data: report, error } = await supabaseAdmin
@@ -59,6 +60,13 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   if (!reportData) {
     notFound();
   }
+
+  // Fire-and-forget: send report viewed event to AethOS
+  tellAethos('report.viewed', {
+    reportId: id,
+    url: reportData.page_url,
+    score: reportData.overall_score,
+  }).catch(() => {});
 
   // Parse JSON if needed
   const report = {

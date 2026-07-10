@@ -13,6 +13,7 @@ import { UserPanel } from '@/components/dashboard/UserPanel';
 import { AIHealthPanel } from '@/components/dashboard/AIHealthPanel';
 import { ActivityFeed } from '@/components/dashboard/ActivityFeed';
 import { Lock, Eye, EyeOff } from 'lucide-react';
+import { AethOSConnect } from '@/components/dashboard/AethOSConnect';
 
 const TOKEN_KEY = 'dashboard_token';
 
@@ -149,6 +150,8 @@ export default function DashboardPage() {
       userPanel={<UserPanel />}
       aiHealthPanel={<AIHealthPanel />}
       activityFeed={<ActivityFeed />}
-    />
+    >
+      <AethOSConnect />
+    </DashboardLayout>
   );
 }

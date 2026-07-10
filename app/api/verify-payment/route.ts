@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { supabaseAdmin } from '@/lib/supabase';
 import { v4 as uuidv4 } from 'uuid';
 import { getClientIp } from '@/lib/server-utils';
+import { tellAethos } from '@/lib/aethos-connect';
 
 export async function POST(req: NextRequest) {
   try {
@@ -55,6 +56,16 @@ export async function POST(req: NextRequest) {
       console.error('Supabase Error:', dbError);
       // We still return true because payment succeeded, but log error
       // In production, fallback to a queue or retry logic
+    }
+
+    // Fire-and-forget: send payment event to AethOS
+    if (paymentRecord?.id) {
+      tellAethos('payment.succeeded', {
+        amount: currency === 'INR' ? amount : Math.round(amount / 100),
+        currency,
+        payment_id: paymentRecord.id,
+        email: undefined, // email not available in this endpoint
+      }).catch(() => {});
     }
 
     return NextResponse.json({ 

@@ -6,6 +6,7 @@ import { generateHash } from '@/lib/utils';
 import { safeRedisIncr } from '@/lib/redis';
 import { getClientIp } from '@/lib/server-utils';
 import { sendReportEmail } from '@/lib/email';
+import { tellAethos } from '@/lib/aethos-connect';
 
 // Set max duration for Vercel
 export const maxDuration = 60;
@@ -192,6 +193,18 @@ export async function POST(req: NextRequest) {
       console.error("Supabase insert error:", insertError);
       return NextResponse.json({ error: "Something went wrong. Please try again.", code: "SAVE_FAILED" }, { status: 500 });
     }
+
+    // Fire-and-forget: send roast completion event to AethOS
+    tellAethos('roast.completed', {
+      url: page_url || '',
+      scores: parsedData.dimensions?.reduce((acc: Record<string, number>, d: any) => {
+        acc[d.name] = d.score;
+        return acc;
+      }, {}),
+      overall_score: parsedData.overall_score,
+      biggest_killer: parsedData.biggest_killer,
+      report_id: report.id,
+    }).catch(() => {});
 
     // Log free usage to Supabase (survives Redis reset)
     if (is_free) {
