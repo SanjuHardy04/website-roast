@@ -2,16 +2,16 @@ import OpenAI from "openai";
 import { ROAST_SYSTEM_PROMPT, buildUserPrompt, validateReport } from "./claude";
 import type { RoastReport } from "./claude";
 
-let kimi: OpenAI | null = null;
+let client: OpenAI | null = null;
 
-function getKimi(): OpenAI {
-  if (!kimi) {
-    kimi = new OpenAI({
-      apiKey: process.env.KIMI_API_KEY || "",
-      baseURL: "https://api.moonshot.cn/v1",
+function getClient(): OpenAI {
+  if (!client) {
+    client = new OpenAI({
+      apiKey: process.env.OPENROUTER_API_KEY || "",
+      baseURL: "https://openrouter.ai/api/v1",
     });
   }
-  return kimi;
+  return client;
 }
 
 export async function generateRoast(input: {
@@ -23,8 +23,8 @@ export async function generateRoast(input: {
   try {
     const userPrompt = buildUserPrompt(input);
 
-    const response = await getKimi().chat.completions.create({
-      model: "kimi-k2-0711-preview",
+    const response = await getClient().chat.completions.create({
+      model: "openrouter/free",
       messages: [
         { role: "system", content: ROAST_SYSTEM_PROMPT },
         { role: "user", content: userPrompt },
@@ -57,11 +57,9 @@ export async function generateRoast(input: {
 
     return { data: parsed, error: null };
   } catch (err: any) {
-    const status = err?.status || err?.response?.status;
-    const msg = err instanceof Error ? err.message : "Unknown error";
     return {
       data: null,
-      error: `Kimi Error${status ? ` (${status})` : ""}: ${msg}`,
+      error: `OpenRouter Error: ${err instanceof Error ? err.message : "Unknown error"}`,
     };
   }
 }

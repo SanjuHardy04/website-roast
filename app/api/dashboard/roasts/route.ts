@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
+import { checkDashboardRateLimit } from '@/lib/redis';
+import { getClientIp } from '@/lib/server-utils';
 
 const DIMENSION_NAMES = [
   'Headline Clarity', 'Value Proposition', 'CTA Strength', 'Trust Signals',
@@ -12,6 +14,11 @@ export async function GET(req: NextRequest) {
     const token = req.headers.get('authorization')?.replace('Bearer ', '');
     if (token !== process.env.DASHBOARD_TOKEN) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const ip = getClientIp(req);
+    if (!(await checkDashboardRateLimit(ip))) {
+      return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
     }
 
     const { data: reports } = await supabaseAdmin

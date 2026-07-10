@@ -1,11 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
+import { checkDashboardRateLimit } from '@/lib/redis';
+import { getClientIp, maskIp } from '@/lib/server-utils';
 
 export async function GET(req: NextRequest) {
   try {
     const token = req.headers.get('authorization')?.replace('Bearer ', '');
     if (token !== process.env.DASHBOARD_TOKEN) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const ip = getClientIp(req);
+    if (!(await checkDashboardRateLimit(ip))) {
+      return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
     }
 
     const [rateLimitData, paymentData, reportData, emailData] = await Promise.all([
@@ -47,7 +54,7 @@ export async function GET(req: NextRequest) {
     );
 
     const topUsers = Array.from(ipRoastMap.entries())
-      .map(([ip, count]) => ({ ip, roast_count: count, total_spent: Math.round((ipSpendMap.get(ip) || 0) * 100) / 100 }))
+      .map(([rawIp, count]) => ({ ip: maskIp(rawIp), roast_count: count, total_spent: Math.round((ipSpendMap.get(rawIp) || 0) * 100) / 100 }))
       .sort((a, b) => b.roast_count - a.roast_count)
       .slice(0, 20);
 

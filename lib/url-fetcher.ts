@@ -8,14 +8,14 @@ export async function fetchAndExtractText(url: string) {
       throw new Error('Invalid protocol');
     }
     
-    // Block localhost and common private IPs
-    if (
-      parsedUrl.hostname === 'localhost' ||
-      parsedUrl.hostname === '127.0.0.1' ||
-      parsedUrl.hostname.startsWith('192.168.') ||
-      parsedUrl.hostname.startsWith('10.') ||
-      parsedUrl.hostname.match(/^172\.(1[6-9]|2[0-9]|3[0-1])\./)
-    ) {
+    // Block localhost and common private IPs (IPv4 + IPv6)
+    const host = parsedUrl.hostname;
+    const ipv6Localhost = host === '[::1]' || host === '::1' || host === '[0:0:0:0:0:0:0:1]';
+    const ipv4Localhost = host === 'localhost' || host === '127.0.0.1';
+    const privateRange = host.startsWith('192.168.') || host.startsWith('10.') || host.match(/^172\.(1[6-9]|2[0-9]|3[0-1])\./);
+    const ipv6Private = host.startsWith('fd') || host.startsWith('fc') || host === '::1';
+
+    if (ipv4Localhost || ipv6Localhost || privateRange || ipv6Private) {
       throw new Error('Private IPs not allowed');
     }
 

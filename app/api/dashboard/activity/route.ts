@@ -1,11 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
+import { checkDashboardRateLimit } from '@/lib/redis';
+import { getClientIp } from '@/lib/server-utils';
+
+function maskEmail(email: string): string {
+  const at = email.indexOf('@');
+  if (at <= 1) return email;
+  return email[0] + '***' + email.slice(at);
+}
 
 export async function GET(req: NextRequest) {
   try {
     const token = req.headers.get('authorization')?.replace('Bearer ', '');
     if (token !== process.env.DASHBOARD_TOKEN) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const ip = getClientIp(req);
+    if (!(await checkDashboardRateLimit(ip))) {
+      return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
     }
 
     const [reports, payments, emails] = await Promise.all([
@@ -40,7 +53,7 @@ export async function GET(req: NextRequest) {
       activities.push({
         type: e.status === 'delivered' ? 'email_delivered' : 'email_failed',
         time: e.created_at,
-        detail: `${e.email} — ${e.status}`,
+        detail: `${maskEmail(e.email)} — ${e.status}`,
         id: e.id,
       });
     }

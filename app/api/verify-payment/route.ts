@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { supabaseAdmin } from '@/lib/supabase';
 import { v4 as uuidv4 } from 'uuid';
+import { getClientIp } from '@/lib/server-utils';
 
 export async function POST(req: NextRequest) {
   try {
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
           status: 'verified',
           analysis_token,
           token_expires_at: token_expires_at.toISOString(),
-          ip_address: req.headers.get('x-forwarded-for') || 'unknown',
+          ip_address: getClientIp(req),
         }
       ])
       .select('id')

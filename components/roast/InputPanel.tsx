@@ -8,13 +8,14 @@ import { Link2, FileText } from 'lucide-react';
 
 interface InputPanelProps {
   initialUrl?: string;
-  onProceed: (data: { url: string; text: string }) => void;
+  onProceed: (data: { url: string; text: string; honeypot: string }) => void;
 }
 
 export function InputPanel({ initialUrl = '', onProceed }: InputPanelProps) {
   const [mode, setMode] = useState<'url' | 'text'>('url');
   const [url, setUrl] = useState(initialUrl);
   const [text, setText] = useState('');
+  const [honeypot, setHoneypot] = useState('');
   
   const wordCount = text ? text.split(/\s+/).filter(Boolean).length : 0;
   const isValid = mode === 'url' ? url.length > 5 && url.includes('.') : text.length > 100;
@@ -26,6 +27,18 @@ export function InputPanel({ initialUrl = '', onProceed }: InputPanelProps) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
     >
+      {/* Honeypot — invisible to humans, irresistible to bots */}
+      <input
+        type="text"
+        name="website"
+        value={honeypot}
+        onChange={(e) => setHoneypot(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        className="absolute opacity-0 top-0 left-0 h-0 w-0 -z-10"
+        aria-hidden="true"
+      />
+
       {/* Animated background glow */}
       <motion.div
         className="absolute -right-24 -top-24 w-60 h-60 bg-gradient-to-br from-emerald-500/15 to-transparent rounded-full blur-[100px]"
@@ -109,7 +122,7 @@ export function InputPanel({ initialUrl = '', onProceed }: InputPanelProps) {
               >
                 <Button
                   size="lg"
-                  onClick={() => onProceed({ url: mode === 'url' ? url : '', text: mode === 'text' ? text : '' })}
+                  onClick={() => onProceed({ url: mode === 'url' ? url : '', text: mode === 'text' ? text : '', honeypot })}
                   disabled={!isValid}
                   className="w-full sm:w-auto bg-white text-black hover:bg-zinc-200 font-bold px-6 sm:px-8 rounded-xl"
                 >

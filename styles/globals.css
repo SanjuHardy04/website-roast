@@ -19,7 +19,7 @@
 body {
   background: #0A0A0A;
   color: white;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'SF Pro Display', -apple-system, sans-serif;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;

@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useState, useEffect } from 'react';
+import { Suspense, useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { InputPanel } from '@/components/roast/InputPanel';
 import { PaymentButton } from '@/components/roast/PaymentButton';
@@ -11,6 +11,7 @@ function RoastPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const urlParam = searchParams?.get('url') || '';
+  const pageLoadTime = useRef(Date.now());
 
   const [phase, setPhase] = useState<'input' | 'payment' | 'analysis'>('input');
   const [inputData, setInputData] = useState({ url: urlParam, text: '' });
@@ -22,13 +23,12 @@ function RoastPageContent() {
     }
   }, [urlParam]);
 
-  const handleProceedToPayment = (data: { url: string; text: string }) => {
-    setInputData(data);
-    // Skip payment for testing - go straight to analysis
+  const handleProceedToPayment = (data: { url: string; text: string; honeypot?: string }) => {
+    setInputData({ url: data.url, text: data.text });
     handleStartAnalysis(data);
   };
 
-  const handleStartAnalysis = async (data: { url: string; text: string }) => {
+  const handleStartAnalysis = async (data: { url: string; text: string; honeypot?: string }) => {
     setPhase('analysis');
     
     try {
@@ -38,7 +38,9 @@ function RoastPageContent() {
         body: JSON.stringify({
           is_free: true,
           page_url: data.url,
-          page_text: data.text
+          page_text: data.text,
+          honeypot: data.honeypot || '',
+          page_load_time: pageLoadTime.current,
         })
       });
 

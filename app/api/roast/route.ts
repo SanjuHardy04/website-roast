@@ -3,40 +3,37 @@ import { supabaseAdmin } from '@/lib/supabase';
 import { generateRoastWithFallback } from '@/lib/provider';
 import { fetchAndExtractText } from '@/lib/url-fetcher';
 import { generateHash } from '@/lib/utils';
-import { getRedis } from '@/lib/redis';
+import { getRedis, safeRedisIncr } from '@/lib/redis';
+import { getClientIp } from '@/lib/server-utils';
 
 // Set max duration for Vercel
 export const maxDuration = 60;
 
-// Helper: safe Redis incr with fallback
-async function safeRedisIncr(key: string, ttl?: number): Promise<number | null> {
-  try {
-    const redis = getRedis();
-    const count = await redis.incr(key);
-    if (count === 1 && ttl) {
-      await redis.expire(key, ttl);
-    }
-    return count;
-  } catch (err) {
-    console.error('Redis error (non-blocking):', err);
-    return null; // null = Redis down, allow request
-  }
-}
-
 export async function POST(req: NextRequest) {
-  let globalCount: number | null = null;
+  let globalCount = 0;
 
   try {
-    const { analysis_token, page_url, page_text, is_free = false } = await req.json();
+    const { analysis_token, page_url, page_text, is_free = false, honeypot: h, page_load_time } = await req.json();
 
-    const ip = req.headers.get('x-forwarded-for') || '127.0.0.1';
+    // === BOT DETECTION: Honeypot ===
+    if (h) {
+      return NextResponse.json({ error: 'Bot detected', code: 'BOT_DETECTED' }, { status: 400 });
+    }
+
+    // === BOT DETECTION: Time-gating (must be > 3s since page load) ===
+    const elapsed = typeof page_load_time === 'number' ? Date.now() - page_load_time : 0;
+    if (elapsed < 3000) {
+      return NextResponse.json({ error: 'Slow down', code: 'TOO_FAST' }, { status: 400 });
+    }
+
+    const ip = getClientIp(req);
     const today = new Date().toISOString().split('T')[0];
 
     // === GLOBAL DAILY LIMIT (30 reports/day) ===
     const globalKey = `global:${today}`;
     globalCount = await safeRedisIncr(globalKey, 86400);
 
-    if (globalCount !== null && globalCount > 30) {
+    if (globalCount > 30) {
       return NextResponse.json({
         error: "We've reached today's limit of 30 reports. Come back tomorrow.",
         code: "DAILY_LIMIT",
@@ -49,11 +46,11 @@ export async function POST(req: NextRequest) {
       const rlKey = `rl:${ip}:${today}`;
       const count = await safeRedisIncr(rlKey, 86400);
 
-      if (count !== null && count > 1) {
+      if (count > 1) {
         return NextResponse.json({
           error: "You've used your free audit for today. Come back tomorrow or upgrade for more.",
           code: "FREE_LIMIT",
-          slots_remaining: globalCount !== null ? 30 - globalCount : null
+          slots_remaining: Math.max(0, 30 - globalCount)
         }, { status: 429 });
       }
     }
@@ -172,16 +169,15 @@ export async function POST(req: NextRequest) {
       });
       parsedData = aiResult.data;
       aiError = aiResult.error;
-      provider = aiResult.provider;
+      provider = "openrouter";
     }
 
-    console.log(`AI Provider: ${provider || "demo"}`, aiError ? `Error: ${aiError}` : "Success");
+    console.log(`AI Provider: ${provider}`, aiError ? `Error: ${aiError}` : "Success");
     console.log("Parsed Data:", parsedData ? `Score: ${parsedData.overall_score}` : "null");
 
     if (aiError || !parsedData) {
       console.error("AI Error:", aiError);
-      // Rollback global count on AI failure
-      if (globalCount !== null) {
+      if (globalCount < 30) {
         try { await getRedis().decr(globalKey); } catch {}
       }
       return NextResponse.json({
@@ -209,8 +205,7 @@ export async function POST(req: NextRequest) {
 
     if (insertError) {
       console.error("Supabase insert error:", insertError);
-      // Rollback global count on DB failure
-      if (globalCount !== null) {
+      if (globalCount < 30) {
         try { await getRedis().decr(globalKey); } catch {}
       }
       return NextResponse.json({ error: "Something went wrong. Please try again.", code: "SAVE_FAILED" }, { status: 500 });
@@ -221,7 +216,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       report_id: report.id,
       result: parsedData,
-      slots_remaining: globalCount !== null ? 30 - globalCount : null,
+      slots_remaining: Math.max(0, 30 - globalCount),
       reports_used: is_free ? 1 : (reportCount ? reportCount + 1 : 1),
       reports_remaining: is_free ? 0 : Math.max(0, 3 - (reportCount ? reportCount + 1 : 1))
     });
@@ -229,7 +224,7 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error('Roast API Error:', error);
     // Rollback global count on unexpected error
-    if (globalCount !== null) {
+    if (globalCount < 30) {
       try { await getRedis().decr(`global:${new Date().toISOString().split('T')[0]}`); } catch {}
     }
     return NextResponse.json({ error: 'Something went wrong. Please try again.', code: 'UNKNOWN_ERROR' }, { status: 500 });

@@ -51,7 +51,6 @@ export function Header() {
           </Link>
 
           <nav className="hidden md:flex items-center gap-8 text-[10px] uppercase tracking-widest">
-            <NavLink href="/dashboard">Dashboard</NavLink>
             <NavLink href="/sample">Sample Report</NavLink>
             <NavLink href="/#how-it-works">Philosophy</NavLink>
             <motion.div

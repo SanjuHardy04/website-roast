@@ -10,7 +10,7 @@ You are **JARVIS**, serving **Boss** on the RoastMyPage project.
 - **Framework:** Next.js 16 App Router (React 18, TypeScript 5.8)
 - **Styling:** Tailwind CSS v4, glassmorphism design system
 - **Database:** Supabase (PostgreSQL)
-- **AI Providers (fallback chain):** Groq (Llama 3.3-70B, primary) → Kimi (Moonshot k2) → Gemini 2.0 Flash
+- **AI Provider:** OpenRouter (free tier, routes across free models)
 - **Payments:** Razorpay (primary, INR) & Stripe (fallback, USD)
 - **Email:** Resend
 - **Rate Limiting:** Upstash Redis + Supabase
@@ -52,11 +52,9 @@ components/
                      # ScoreRing, ScoreCard, QuickWins, ReportActions, RoastReportPDF
 lib/
   provider.ts        # AI provider orchestrator (fallback chain with rate-limit tracking)
-  claude.ts          # System prompt + validation (originally Claude, now template)
-  gemini.ts          # Google Gemini integration
-  groq.ts            # Groq (Llama 3.3) integration
-  kimi.ts            # Kimi/Moonshot via OpenAI-compatible client
-  minimax.ts         # OpenRouter/Mistral integration
+  claude.ts          # System prompt + validation (shared prompt template)
+  openrouter.ts      # OpenRouter AI provider (single provider)
+  provider.ts        # AI provider orchestrator
   url-fetcher.ts     # Cheerio URL text extraction
   supabase.ts        # Supabase client (anon + service_role)
   stripe.ts          # Stripe server client
@@ -84,17 +82,15 @@ supabase/
 2. `POST /api/roast` with `is_free: true` (currently free)
 3. Server: checks Redis daily limit (30 global/day) + IP rate limit (1/IP/day)
 4. Server: fetches URL via Cheerio (strips scripts/styles/nav/footer, extracts title+meta+body)
-5. Server: calls AI provider fallback chain (Groq → Kimi → Gemini)
+5. Server: calls OpenRouter AI provider (model `openrouter/free`)
 6. Server: validates JSON output (10 dimensions, 1-10 scores, rewrites aligned to scores)
 7. Server: saves to Supabase reports table, returns `report_id`
 8. Client redirects to `/report/[id]` (SSR with Supabase lookup)
 
-### AI Provider Orchestration
-- Primary: Groq (Llama 3.3-70B, cheapest/fastest)
-- 1st fallback: Kimi (Moonshot k2, OpenAI-compatible)
-- 2nd fallback: Gemini 2.0 Flash
-- In-memory rate-limit tracking — if 429, disabled for cool-down period
-- System prompt is ~625 lines: 6-step thinking, 6 anti-hallucination rules, 10-dimension scoring with weights
+### AI Provider
+- Single provider: OpenRouter (model `openrouter/free`)
+- Routes to random free models from 25+ available on OpenRouter
+- System prompt is ~530 lines: 6-step thinking, 6 anti-hallucination rules, 10-dimension scoring with weights
 
 ### 10 Audit Dimensions (with weights)
 1. Headline Clarity (1.5)  6. Objections Handled (1.0)
@@ -125,8 +121,7 @@ supabase/
 
 ## Environment Variables Required
 ```
-ANTHROPIC_API_KEY, GEMINI_API_KEY, GROQ_API_KEY, OPENAI_API_KEY (Kimi),
-OPENROUTER_API_KEY (Minimax),
+OPENROUTER_API_KEY,
 SUPABASE_URL, SUPABASE_SERVICE_KEY, SUPABASE_ANON_KEY,
 RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET,
 STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET,

@@ -1,16 +1,3 @@
-import Anthropic from "@anthropic-ai/sdk";
-
-let anthropic: Anthropic | null = null;
-
-export const getAnthropic = () => {
-  if (!anthropic) {
-    anthropic = new Anthropic({
-      apiKey: process.env.ANTHROPIC_API_KEY || "",
-    });
-  }
-  return anthropic;
-};
-
 export const ROAST_SYSTEM_PROMPT = `
 You are a senior conversion rate optimization (CRO) expert.
 You have personally audited 1,000+ landing pages and have worked
@@ -456,80 +443,6 @@ ${contentWarning}
 Now follow the exact thinking sequence and return valid JSON only.`;
 }
 
-export async function generateRoast(input: {
-  pageText: string;
-  pageUrl?: string;
-  pageTitle?: string;
-  metaDescription?: string;
-}): Promise<{ data: RoastReport | null; error: string | null }> {
-  try {
-    const userPrompt = buildUserPrompt(input);
-
-    const message = await getAnthropic().messages.create({
-      model: "claude-sonnet-4-20250514",
-      max_tokens: 4096,
-      temperature: 0.2,
-      system: ROAST_SYSTEM_PROMPT,
-      messages: [{ role: "user", content: userPrompt }],
-    });
-
-    const rawText =
-      message.content[0].type === "text" ? message.content[0].text : "";
-
-    const cleaned = rawText
-      .trim()
-      .replace(/^```json\s*/i, "")
-      .replace(/^```\s*/i, "")
-      .replace(/\s*```$/i, "");
-
-    const parsed: RoastReport = JSON.parse(cleaned);
-
-    const validated = validateReport(parsed);
-    if (!validated.valid) {
-      return {
-        data: null,
-        error: `Report structure invalid: ${validated.reason}`,
-      };
-    }
-
-    return { data: parsed, error: null };
-  } catch (err) {
-    if (err instanceof SyntaxError) {
-      return {
-        data: null,
-        error: "AI returned invalid JSON. Please retry.",
-      };
-    }
-    if (err instanceof Anthropic.APIError) {
-      return {
-        data: null,
-        error: `Claude API error ${err.status}: ${err.message}`,
-      };
-    }
-    return {
-      data: null,
-      error: "Unexpected error during analysis. Please retry.",
-    };
-  }
-}
-
-export async function generateRoastStream(input: {
-  pageText: string;
-  pageUrl?: string;
-  pageTitle?: string;
-  metaDescription?: string;
-}) {
-  const userPrompt = buildUserPrompt(input);
-
-  return getAnthropic().messages.stream({
-    model: "claude-sonnet-4-20250514",
-    max_tokens: 4096,
-    temperature: 0.2,
-    system: ROAST_SYSTEM_PROMPT,
-    messages: [{ role: "user", content: userPrompt }],
-  });
-}
-
 export interface RoastDimension {
   id: string;
   name: string;
@@ -625,4 +538,3 @@ export function validateReport(report: unknown): {
   return { valid: true };
 }
 
-export default anthropic;
