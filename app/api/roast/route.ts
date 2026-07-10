@@ -44,12 +44,24 @@ export async function POST(req: NextRequest) {
 
     // === FREE USER RATE LIMITING (1 report/IP ever) ===
     if (is_free) {
-      const rlKey = `rl:ever:${ip}`;
-      const count = await safeRedisIncr(rlKey, 315360000); // 10 years
+      // Check Supabase first (persistent, survives Redis reset)
+      let dbFree = false;
+      try {
+        const { data: existing } = await supabaseAdmin
+          .from('rate_limits')
+          .select('roast_count')
+          .eq('ip_address', ip)
+          .single();
+        if (existing) dbFree = true;
+      } catch {}
 
-      if (count > 1) {
+      // Also check Redis (fast path)
+      const rlKey = `rl:ever:${ip}`;
+      const redisCount = await safeRedisIncr(rlKey, 315360000);
+
+      if (dbFree || redisCount > 1) {
         return NextResponse.json({
-          error: "You've used your free audit. Pay once to unlock unlimited audits forever.",
+          error: "You've used your free audit. Pay once to unlock 3 audits.",
           code: "FREE_LIMIT",
         }, { status: 429 });
       }
@@ -67,7 +79,7 @@ export async function POST(req: NextRequest) {
       try {
         const { data, error: tokenError } = await supabaseAdmin
           .from('payments')
-          .select('id, status, token_expires_at')
+          .select('id, status')
           .eq('analysis_token', analysis_token)
           .single();
 
@@ -80,9 +92,6 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "We're experiencing high demand. Please try again in a moment.", code: "SERVICE_BUSY" }, { status: 503 });
       }
 
-      if (new Date(payment.token_expires_at) < new Date()) {
-        return NextResponse.json({ error: "Your audit token has expired. Tokens are valid for 7 days.", code: "TOKEN_EXPIRED" }, { status: 403 });
-      }
       
       // Enforce 3 reports per payment
       try {
@@ -203,6 +212,17 @@ export async function POST(req: NextRequest) {
         try { await getRedis().decr(globalKey); } catch {}
       }
       return NextResponse.json({ error: "Something went wrong. Please try again.", code: "SAVE_FAILED" }, { status: 500 });
+    }
+
+    // Log free usage to Supabase (survives Redis reset)
+    if (is_free) {
+      try {
+        await supabaseAdmin.from('rate_limits').insert({
+          ip_address: ip,
+          roast_count: 1,
+          last_roast_at: new Date().toISOString(),
+        });
+      } catch {}
     }
 
     // Send email report if email was provided (fire-and-forget, don't block response)
