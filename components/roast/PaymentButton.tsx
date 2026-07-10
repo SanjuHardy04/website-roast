@@ -8,7 +8,7 @@ import { toast } from '@/components/ui/Toast';
 import { generateHash } from '@/lib/utils';
 import { getCurrency, formatPriceLabel } from '@/lib/currency';
 import { buildUpiUrl } from '@/lib/upi';
-import { Lock, Smartphone, CreditCard, Clock, Check } from 'lucide-react';
+import { Lock, Smartphone, CreditCard, Clock, Check, ExternalLink } from 'lucide-react';
 import QRCode from 'qrcode';
 
 interface PaymentButtonProps {
@@ -133,6 +133,16 @@ export function PaymentButton({ inputData, onPaymentSuccess }: PaymentButtonProp
             <p className="text-[10px] text-zinc-500 uppercase tracking-widest">
               Scan with GPay, PhonePe, or any UPI app
             </p>
+
+            <a
+              href={upiUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 w-full py-3 text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-xl hover:bg-emerald-500/20 transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              Open in UPI App
+            </a>
 
             {!paidClicked ? (
               <motion.div

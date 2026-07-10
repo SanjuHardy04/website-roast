@@ -16,6 +16,7 @@ function RoastPageContent() {
   const [phase, setPhase] = useState<'input' | 'payment' | 'analysis'>('input');
   const [inputData, setInputData] = useState({ url: urlParam, text: '' });
   const [streamText, setStreamText] = useState('');
+  const [limitReason, setLimitReason] = useState<string | null>(null);
 
   useEffect(() => {
     if (urlParam) {
@@ -62,6 +63,7 @@ function RoastPageContent() {
         
         if (error.code === 'FREE_LIMIT') {
           setPhase('payment');
+          setLimitReason('FREE_LIMIT');
           return;
         }
         
@@ -92,6 +94,7 @@ function RoastPageContent() {
 
   const handlePaymentSuccess = (token: string) => {
     // Continue with paid analysis
+    setLimitReason(null);
     setPhase('analysis');
     const doPaidRoast = async () => {
       try {
@@ -135,7 +138,15 @@ function RoastPageContent() {
       )}
       
       {phase === 'payment' && (
-        <PaymentButton inputData={inputData} onPaymentSuccess={handlePaymentSuccess} />
+        <div className="flex flex-col items-center gap-6 w-full">
+          {limitReason === 'FREE_LIMIT' && (
+            <div className="w-full max-w-sm mx-auto bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 text-center">
+              <p className="text-amber-400 text-xs font-bold uppercase tracking-widest mb-1">Free Audit Used</p>
+              <p className="text-zinc-300 text-sm">You've already used your free audit. Pay once to unlock <span className="text-white font-bold">3 audits</span>.</p>
+            </div>
+          )}
+          <PaymentButton inputData={inputData} onPaymentSuccess={handlePaymentSuccess} />
+        </div>
       )}
       
       {phase === 'analysis' && (
