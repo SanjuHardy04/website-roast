@@ -14,3 +14,5 @@ coverage/
 .next/
 out/
 nul
+*.db
+tsconfig.tsbuildinfo

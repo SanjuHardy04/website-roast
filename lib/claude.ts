@@ -1,10 +1,13 @@
 import Anthropic from "@anthropic-ai/sdk";
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY || "",
-});
+let anthropic: Anthropic | null = null;
 
 export const getAnthropic = () => {
+  if (!anthropic) {
+    anthropic = new Anthropic({
+      apiKey: process.env.ANTHROPIC_API_KEY || "",
+    });
+  }
   return anthropic;
 };
 
@@ -462,7 +465,7 @@ export async function generateRoast(input: {
   try {
     const userPrompt = buildUserPrompt(input);
 
-    const message = await anthropic.messages.create({
+    const message = await getAnthropic().messages.create({
       model: "claude-sonnet-4-20250514",
       max_tokens: 4096,
       temperature: 0.2,
@@ -518,7 +521,7 @@ export async function generateRoastStream(input: {
 }) {
   const userPrompt = buildUserPrompt(input);
 
-  return anthropic.messages.stream({
+  return getAnthropic().messages.stream({
     model: "claude-sonnet-4-20250514",
     max_tokens: 4096,
     temperature: 0.2,

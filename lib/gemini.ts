@@ -2,7 +2,14 @@ import { GoogleGenAI } from "@google/genai";
 import { ROAST_SYSTEM_PROMPT, buildUserPrompt, validateReport } from "./claude";
 import type { RoastReport } from "./claude";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
+let ai: GoogleGenAI | null = null;
+
+function getAI(): GoogleGenAI {
+  if (!ai) {
+    ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
+  }
+  return ai;
+}
 
 export async function generateRoast(input: {
   pageText: string;
@@ -13,7 +20,7 @@ export async function generateRoast(input: {
   try {
     const userPrompt = buildUserPrompt(input);
 
-    const response = await ai.models.generateContent({
+    const response = await getAI().models.generateContent({
       model: "gemini-2.0-flash",
       contents: [
         { role: "user", parts: [{ text: `${ROAST_SYSTEM_PROMPT}\n\n${userPrompt}` }] }

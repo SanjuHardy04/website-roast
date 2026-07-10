@@ -2,10 +2,17 @@ import OpenAI from "openai";
 import { ROAST_SYSTEM_PROMPT, buildUserPrompt, validateReport } from "./claude";
 import type { RoastReport } from "./claude";
 
-const kimi = new OpenAI({
-  apiKey: process.env.KIMI_API_KEY || "",
-  baseURL: "https://api.moonshot.cn/v1",
-});
+let kimi: OpenAI | null = null;
+
+function getKimi(): OpenAI {
+  if (!kimi) {
+    kimi = new OpenAI({
+      apiKey: process.env.KIMI_API_KEY || "",
+      baseURL: "https://api.moonshot.cn/v1",
+    });
+  }
+  return kimi;
+}
 
 export async function generateRoast(input: {
   pageText: string;
@@ -16,7 +23,7 @@ export async function generateRoast(input: {
   try {
     const userPrompt = buildUserPrompt(input);
 
-    const response = await kimi.chat.completions.create({
+    const response = await getKimi().chat.completions.create({
       model: "kimi-k2-0711-preview",
       messages: [
         { role: "system", content: ROAST_SYSTEM_PROMPT },

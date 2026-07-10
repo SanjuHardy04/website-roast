@@ -2,7 +2,14 @@ import Groq from "groq-sdk";
 import { ROAST_SYSTEM_PROMPT, buildUserPrompt, validateReport } from "./claude";
 import type { RoastReport } from "./claude";
 
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY || "" });
+let groq: Groq | null = null;
+
+function getGroq(): Groq {
+  if (!groq) {
+    groq = new Groq({ apiKey: process.env.GROQ_API_KEY || "" });
+  }
+  return groq;
+}
 
 export async function generateRoast(input: {
   pageText: string;
@@ -13,7 +20,7 @@ export async function generateRoast(input: {
   try {
     const userPrompt = buildUserPrompt(input);
 
-    const response = await groq.chat.completions.create({
+    const response = await getGroq().chat.completions.create({
       model: "llama-3.3-70b-versatile",
       messages: [
         { role: "system", content: ROAST_SYSTEM_PROMPT },
