@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 
+import Image from 'next/image';
+
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -38,16 +40,28 @@ export function Header() {
         transition={{ duration: 0.5, ease: 'easeOut' }}
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link href="/" className="flex flex-col group">
-            <motion.span 
-              className="text-lg font-bold tracking-tight text-white"
-              whileHover={{ scale: 1.02 }}
-            >
-              ROAST MY PAGE™
-            </motion.span>
-            <span className="text-[9px] uppercase tracking-widest text-zinc-500 group-hover:text-emerald-500 transition-colors">
-              Conversion Audit
-            </span>
+          <Link href="/" className="flex items-center gap-3 group">
+            <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-white/10 bg-black flex-shrink-0">
+              <Image 
+                src="/logo.png" 
+                alt="RoastMyPage Logo" 
+                fill 
+                sizes="40px"
+                priority
+                className="object-cover"
+              />
+            </div>
+            <div className="flex flex-col">
+              <motion.span 
+                className="text-lg font-bold tracking-tight text-white"
+                whileHover={{ scale: 1.02 }}
+              >
+                ROAST MY PAGE™
+              </motion.span>
+              <span className="text-[9px] uppercase tracking-widest text-zinc-500 group-hover:text-emerald-500 transition-colors">
+                Conversion Audit
+              </span>
+            </div>
           </Link>
 
           <nav className="hidden md:flex items-center gap-8 text-[10px] uppercase tracking-widest">

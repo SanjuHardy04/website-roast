@@ -3,7 +3,7 @@ import { Inter, Bebas_Neue } from 'next/font/google';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import Script from 'next/script';
-import { Analytics } from '@vercel/analytics/next';
+import { Analytics } from '@vercel/analytics/react';
 import '@/styles/globals.css';
 
 const inter = Inter({

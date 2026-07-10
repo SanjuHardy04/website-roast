@@ -2,21 +2,30 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion, useScroll, useTransform } from 'motion/react';
+import { motion, useMotionValue, useTransform, animate } from 'motion/react';
 import { ArrowRight, Sparkles, Zap, Target } from 'lucide-react';
 
 export function Hero() {
   const router = useRouter();
   const [isMobile, setIsMobile] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const scrollProgress = useMotionValue(0);
   
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start start', 'end start']
-  });
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const onScroll = () => {
+      const rect = el.getBoundingClientRect();
+      const p = Math.max(0, Math.min(1, -rect.top / rect.height));
+      scrollProgress.set(p);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [scrollProgress]);
   
-  const y = useTransform(scrollYProgress, [0, 1], [0, 150]);
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const y = useTransform(scrollProgress, [0, 1], [0, 150]);
+  const opacity = useTransform(scrollProgress, [0, 0.5], [1, 0]);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -36,10 +45,15 @@ export function Hero() {
   ];
 
   return (
-    <section ref={containerRef} className="relative min-h-[90vh] flex flex-col items-center justify-center overflow-hidden">
+    <section ref={containerRef} style={{ position: 'relative' }} className="relative min-h-[90vh] flex flex-col items-center justify-center overflow-hidden">
       {/* Animated Background */}
       <div className="absolute inset-0">
         <div className="absolute inset-0 bg-gradient-to-b from-[#0A0A0A] via-[#0A0A0A] to-[#0A0A0A]" />
+        
+        {/* Mobile Static Glow */}
+        {isMobile && (
+          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[280px] h-[280px] rounded-full bg-emerald-500/10 blur-[80px]" />
+        )}
         
         {/* Floating Orbs */}
         {!isMobile && (
@@ -81,7 +95,7 @@ export function Hero() {
       </div>
 
       <motion.div 
-        className="relative z-10 flex flex-col items-center text-center w-full max-w-3xl px-4 sm:px-6"
+        className="relative z-10 flex flex-col items-center text-center w-full max-w-4xl px-4 sm:px-6"
         style={{ y, opacity }}
       >
         {/* Feature Pills */}
@@ -115,16 +129,18 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.4 }}
         >
-          <h1 className="text-7xl sm:text-8xl md:text-9xl lg:text-[12rem] font-black uppercase tracking-tighter leading-[0.85] text-white">
+          <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black uppercase tracking-tighter leading-[1.1] text-white">
             {isMobile ? (
               <>
-                <span className="block">Losing</span>
-                <span className="block text-gradient">Sales?</span>
+                <span className="block">Stop</span>
+                <span className="block text-zinc-500">Guessing.</span>
+                <span className="block text-gradient mt-2">Start</span>
+                <span className="block text-gradient">Converting.</span>
               </>
             ) : (
               <>
-                <span className="block">Losing</span>
-                <span className="block text-gradient">Sales</span>
+                <span className="block">Stop Guessing.</span>
+                <span className="block text-gradient">Start Converting.</span>
               </>
             )}
           </h1>
@@ -160,13 +176,13 @@ export function Hero() {
 
           {/* Trust Badges */}
           <motion.div 
-            className="flex items-center gap-4 sm:gap-6 text-[10px] sm:text-xs uppercase tracking-widest text-zinc-500"
+            className="flex items-center justify-center gap-x-3 text-[10px] sm:text-xs uppercase tracking-widest text-zinc-500"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.9 }}
           >
             <motion.span 
-              className="flex items-center gap-2"
+              className="flex items-center gap-1.5"
               whileHover={{ color: '#10b981' }}
             >
               <motion.span 
@@ -174,12 +190,12 @@ export function Hero() {
                 animate={{ scale: [1, 1.2, 1] }}
                 transition={{ duration: 2, repeat: Infinity }}
               />
-              Instant Report
+              <span className="text-[10px] sm:text-xs uppercase tracking-widest">Instant Report</span>
             </motion.span>
-            <span className="text-zinc-600">•</span>
+            <span className="text-[10px] sm:text-xs text-zinc-600">•</span>
             <button
               onClick={() => router.push('/roast')}
-              className="hover:text-emerald-500 transition-colors"
+              className="text-[10px] sm:text-xs uppercase tracking-widest hover:text-emerald-500 transition-colors"
             >
               Or Paste Text
             </button>
