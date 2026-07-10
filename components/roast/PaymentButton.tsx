@@ -1,14 +1,15 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 import { Button } from '@/components/ui/Button';
 import { LoadingDots } from '@/components/ui/LoadingDots';
 import { toast } from '@/components/ui/Toast';
 import { generateHash } from '@/lib/utils';
 import { getCurrency, formatPriceLabel } from '@/lib/currency';
-import { buildUpiUrl, getQrCodeUrl } from '@/lib/upi';
+import { buildUpiUrl } from '@/lib/upi';
 import { Lock, Smartphone, CreditCard, Clock, Check } from 'lucide-react';
+import QRCode from 'qrcode';
 
 interface PaymentButtonProps {
   inputData: { url: string; text: string };
@@ -21,6 +22,8 @@ export function PaymentButton({ inputData, onPaymentSuccess }: PaymentButtonProp
   const [currencyDetected, setCurrencyDetected] = useState(false);
   const [paymentMode, setPaymentMode] = useState<'upi' | 'online'>('upi');
   const [paidClicked, setPaidClicked] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState('');
+  const qrGenerated = useRef(false);
 
   useEffect(() => {
     setCurrency(getCurrency());
@@ -31,7 +34,15 @@ export function PaymentButton({ inputData, onPaymentSuccess }: PaymentButtonProp
   const isIndian = currency === 'INR';
   const amount = isIndian ? 199 : 5;
   const upiUrl = isIndian ? buildUpiUrl(amount, 'RoastMyPage Audit') : '';
-  const qrUrl = upiUrl ? getQrCodeUrl(upiUrl) : '';
+
+  useEffect(() => {
+    if (upiUrl && !qrGenerated.current) {
+      qrGenerated.current = true;
+      QRCode.toDataURL(upiUrl, { width: 250, margin: 1, color: { dark: '#000000', light: '#FFFFFF' } })
+        .then(url => setQrDataUrl(url))
+        .catch(() => {});
+    }
+  }, [upiUrl]);
 
   const handleManualConfirm = async () => {
     setPaidClicked(true);
@@ -105,15 +116,19 @@ export function PaymentButton({ inputData, onPaymentSuccess }: PaymentButtonProp
 
         {paymentMode === 'upi' && isIndian && upiId ? (
           <div className="space-y-4">
-            <div className="bg-white rounded-xl p-4 inline-block mx-auto">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={qrUrl}
-                alt="UPI QR Code"
-                width={220}
-                height={220}
-                className="mx-auto"
-              />
+            <div className="bg-white rounded-xl p-4 inline-block mx-auto min-w-[220px] min-h-[220px] flex items-center justify-center">
+              {qrDataUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={qrDataUrl}
+                  alt="UPI QR Code"
+                  width={220}
+                  height={220}
+                  className="mx-auto"
+                />
+              ) : (
+                <LoadingDots />
+              )}
             </div>
             <p className="text-[10px] text-zinc-500 uppercase tracking-widest">
               Scan with GPay, PhonePe, or any UPI app

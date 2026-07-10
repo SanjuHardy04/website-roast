@@ -9,10 +9,10 @@ interface ToastOptions {
   message?: string;
   type?: 'success' | 'error' | 'info';
   duration?: number;
+  variant?: 'default' | 'banner';
 }
 
-export const toast = ({ title, message, type = 'info', duration = 3000 }: ToastOptions) => {
-  // Very simple custom toast implementation to avoid external deps if not strictly needed
+export const toast = ({ title, message, type = 'info', duration = 3000, variant = 'default' }: ToastOptions) => {
   if (typeof document === 'undefined') return;
 
   const containerId = 'toast-container';
@@ -30,6 +30,8 @@ export const toast = ({ title, message, type = 'info', duration = 3000 }: ToastO
   
   const root = createRoot(toastEl);
 
+  const bgColor = type === 'error' ? 'bg-red-500/10 border-red-500/30' : type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-zinc-800/80 border-white/10';
+
   const ToastComponent = () => {
     const [visible, setVisible] = React.useState(true);
 
@@ -41,6 +43,22 @@ export const toast = ({ title, message, type = 'info', duration = 3000 }: ToastO
     }, [duration]);
 
     if (!visible) return null;
+
+    if (variant === 'banner') {
+      return (
+        <div className={`pointer-events-auto w-full max-w-md animate-in slide-in-from-right-8 fade-in slide-out-to-right-8 fade-out duration-500 rounded-2xl border p-6 shadow-2xl ${bgColor}`}>
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex-1">
+              <h3 className="font-bold text-base text-white uppercase tracking-widest">{title}</h3>
+              {message && <p className="mt-2 text-sm text-zinc-300 leading-relaxed">{message}</p>}
+            </div>
+            <button onClick={() => setVisible(false)} className="text-zinc-500 hover:text-white shrink-0 mt-1">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      );
+    }
 
     return (
       <div className="pointer-events-auto flex w-full max-w-sm items-start gap-4 rounded-lg bg-surface border border-border p-4 shadow-lg animate-in slide-in-from-right-8 fade-in slide-out-to-right-8 fade-out duration-300">

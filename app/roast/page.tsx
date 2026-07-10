@@ -65,7 +65,13 @@ function RoastPageContent() {
           return;
         }
         
-        toast({ title, message: error.error, type: 'error' });
+        toast({
+          title,
+          message: error.error,
+          type: 'error',
+          variant: error.code === 'DAILY_LIMIT' ? 'banner' : 'default',
+          duration: error.code === 'DAILY_LIMIT' ? 15000 : 3000,
+        });
         setPhase('input');
         return;
       }

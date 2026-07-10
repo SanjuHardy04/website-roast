@@ -3,7 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase';
 import { generateRoastWithFallback } from '@/lib/provider';
 import { fetchAndExtractText } from '@/lib/url-fetcher';
 import { generateHash } from '@/lib/utils';
-import { getRedis, safeRedisIncr } from '@/lib/redis';
+import { safeRedisIncr } from '@/lib/redis';
 import { getClientIp } from '@/lib/server-utils';
 import { sendReportEmail } from '@/lib/email';
 
@@ -11,8 +11,6 @@ import { sendReportEmail } from '@/lib/email';
 export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
-  let globalCount = 0;
-
   try {
     const { analysis_token, page_url, page_text, is_free = false, honeypot: h, page_load_time, email } = await req.json();
 
@@ -28,19 +26,6 @@ export async function POST(req: NextRequest) {
     }
 
     const ip = getClientIp(req);
-    const today = new Date().toISOString().split('T')[0];
-
-    // === GLOBAL DAILY LIMIT (30 reports/day) ===
-    const globalKey = `global:${today}`;
-    globalCount = await safeRedisIncr(globalKey, 86400);
-
-    if (globalCount > 30) {
-      return NextResponse.json({
-        error: "We've reached today's limit of 30 reports. Come back tomorrow.",
-        code: "DAILY_LIMIT",
-        slots_remaining: 0
-      }, { status: 503 });
-    }
 
     // === FREE USER RATE LIMITING (1 report/IP ever) ===
     if (is_free) {
@@ -180,9 +165,6 @@ export async function POST(req: NextRequest) {
 
     if (aiError || !parsedData) {
       console.error("AI Error:", aiError);
-      if (globalCount < 30) {
-        try { await getRedis().decr(globalKey); } catch {}
-      }
       return NextResponse.json({
         error: "Our AI is currently at capacity. Please try again in a few minutes.",
         code: "AI_BUSY"
@@ -208,9 +190,6 @@ export async function POST(req: NextRequest) {
 
     if (insertError) {
       console.error("Supabase insert error:", insertError);
-      if (globalCount < 30) {
-        try { await getRedis().decr(globalKey); } catch {}
-      }
       return NextResponse.json({ error: "Something went wrong. Please try again.", code: "SAVE_FAILED" }, { status: 500 });
     }
 
@@ -240,15 +219,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       report_id: report.id,
       result: parsedData,
-      slots_remaining: Math.max(0, 30 - globalCount),
     });
 
   } catch (error: any) {
     console.error('Roast API Error:', error);
-    // Rollback global count on unexpected error
-    if (globalCount < 30) {
-      try { await getRedis().decr(`global:${new Date().toISOString().split('T')[0]}`); } catch {}
-    }
     return NextResponse.json({ error: 'Something went wrong. Please try again.', code: 'UNKNOWN_ERROR' }, { status: 500 });
   }
 }

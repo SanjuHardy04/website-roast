@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { Link2, FileText, Mail } from 'lucide-react';
+import { Link2, FileText } from 'lucide-react';
 
 interface InputPanelProps {
   initialUrl?: string;
-  onProceed: (data: { url: string; text: string; honeypot: string; email?: string }) => void;
+  onProceed: (data: { url: string; text: string; honeypot: string }) => void;
 }
 
 export function InputPanel({ initialUrl = '', onProceed }: InputPanelProps) {
@@ -16,7 +16,6 @@ export function InputPanel({ initialUrl = '', onProceed }: InputPanelProps) {
   const [url, setUrl] = useState(initialUrl);
   const [text, setText] = useState('');
   const [honeypot, setHoneypot] = useState('');
-  const [email, setEmail] = useState('');
   
   const wordCount = text ? text.split(/\s+/).filter(Boolean).length : 0;
   const isValid = mode === 'url' ? url.length > 5 && url.includes('.') : text.length > 100;
@@ -112,20 +111,6 @@ export function InputPanel({ initialUrl = '', onProceed }: InputPanelProps) {
             </div>
           )}
 
-          <div className="space-y-3">
-            <label className="text-[10px] uppercase tracking-widest font-bold text-zinc-300 flex items-center gap-2">
-              <Mail className="w-3 h-3" />
-              Email Report (optional)
-            </label>
-            <Input
-              type="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="h-10 bg-[rgba(255,255,255,0.05)] border-white/10 focus-visible:border-emerald-500/50 rounded-xl tracking-wider text-sm"
-            />
-          </div>
-
           <div className="pt-5 border-t border-white/10">
             <p className="text-[9px] sm:text-[10px] uppercase tracking-widest text-zinc-600 mb-4 text-center sm:text-right">
               AI-powered analysis — results may vary
@@ -137,7 +122,7 @@ export function InputPanel({ initialUrl = '', onProceed }: InputPanelProps) {
               >
                 <Button
                   size="lg"
-                  onClick={() => onProceed({ url: mode === 'url' ? url : '', text: mode === 'text' ? text : '', honeypot, email: email || undefined })}
+                  onClick={() => onProceed({ url: mode === 'url' ? url : '', text: mode === 'text' ? text : '', honeypot })}
                   disabled={!isValid}
                   className="w-full sm:w-auto bg-white text-black hover:bg-zinc-200 font-bold px-6 sm:px-8 rounded-xl"
                 >
