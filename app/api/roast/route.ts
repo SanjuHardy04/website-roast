@@ -42,22 +42,20 @@ export async function POST(req: NextRequest) {
       }, { status: 503 });
     }
 
-    // === FREE USER RATE LIMITING (1 report/IP/day) ===
+    // === FREE USER RATE LIMITING (1 report/IP ever) ===
     if (is_free) {
-      const rlKey = `rl:${ip}:${today}`;
-      const count = await safeRedisIncr(rlKey, 86400);
+      const rlKey = `rl:ever:${ip}`;
+      const count = await safeRedisIncr(rlKey, 315360000); // 10 years
 
       if (count > 1) {
         return NextResponse.json({
-          error: "You've used your free audit for today. Come back tomorrow or upgrade for more.",
+          error: "You've used your free audit. Pay once to unlock unlimited audits forever.",
           code: "FREE_LIMIT",
-          slots_remaining: Math.max(0, 30 - globalCount)
         }, { status: 429 });
       }
     }
 
     let paymentId = null;
-    let reportCount = 0;
 
     if (!is_free) {
       if (!analysis_token) {
@@ -86,26 +84,21 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Your audit token has expired. Tokens are valid for 7 days.", code: "TOKEN_EXPIRED" }, { status: 403 });
       }
       
-      // Enforce 3 reports per payment token
+      // Enforce 3 reports per payment
       try {
         const { count } = await supabaseAdmin
           .from('reports')
           .select('id', { count: 'exact' })
           .eq('payment_id', payment.id);
-        reportCount = count || 0;
+        const used = count || 0;
+        if (used >= 3) {
+          return NextResponse.json({
+            error: "All 3 reports used. Purchase a new audit.",
+            code: "REPORTS_USED",
+          }, { status: 403 });
+        }
       } catch (dbErr) {
         console.error('Supabase report count failed:', dbErr);
-        // Allow request if we can't count (fail open)
-        reportCount = 0;
-      }
-
-      if (reportCount && reportCount >= 3) {
-        return NextResponse.json({
-          error: "All 3 reports used. Purchase a new audit to continue analyzing.",
-          code: "REPORTS_USED",
-          reports_used: reportCount,
-          reports_remaining: 0
-        }, { status: 403 });
       }
 
       paymentId = payment.id;
@@ -228,8 +221,6 @@ export async function POST(req: NextRequest) {
       report_id: report.id,
       result: parsedData,
       slots_remaining: Math.max(0, 30 - globalCount),
-      reports_used: is_free ? 1 : (reportCount ? reportCount + 1 : 1),
-      reports_remaining: is_free ? 0 : Math.max(0, 3 - (reportCount ? reportCount + 1 : 1))
     });
 
   } catch (error: any) {
